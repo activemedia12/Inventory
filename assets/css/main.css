@@ -1998,7 +1998,8 @@ img {
    on an outside tap, a link tap, or Esc. main.js adds the tab button
    and toggles .is-open on .side-nav. Tablets/desktops are untouched.
    ========================================================= */
-.side-nav-tab {
+.side-nav-tab,
+.side-nav-dim {
   display: none;
 }
 
@@ -2119,111 +2120,100 @@ img {
     transition: none;
   }
 
-  /* The liquid tab: a blob of ink that wells up out of the screen edge
-     (meniscus flaring along the bezel, a bulge in the middle, little
-     droplets breaking away and merging back through an SVG "goo"
-     filter). When the dock is out, the same blob is attached to the
-     dock's edge as the close handle. main.js supplies the SVG. */
+  /* Page dimmer behind the open menu */
+  .side-nav-dim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(23, 20, 15, 0.5);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    touch-action: manipulation;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s;
+  }
+
+  .side-nav.is-open ~ .side-nav-dim {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* lift the menu above the dimmer while opening and closing */
+  .side-nav.is-open,
+  .side-nav.is-closing {
+    z-index: 1001;
+  }
+
+  /* Arrow handle that grows out of the nav panel's edge */
+  .side-nav .side-nav-list.side-nav-list {
+    background: var(--paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
   .side-nav-tab {
     position: relative;
-    display: block;
+    z-index: 1; /* covers the panel border where the two join */
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
-    width: 40px;
-    height: 112px;
+    width: 22px;
+    height: 80px;
     margin-left: var(--tab-gap);
     padding: 0;
     border: 0;
     background: none;
-    color: #fff;
+    color: var(--ink);
     cursor: pointer;
+    clip-path: inset(-20px -30px -20px 0); /* no shadow onto the panel */
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    transform-origin: left center;
-    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  /* Press = the liquid squishes toward the edge, release = it springs back */
-  .side-nav-tab:active {
-    transform: scale(0.84, 0.93);
-    transition-duration: 0.12s;
+  .side-nav-shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: var(--paper);
+    stroke: var(--line);
+    stroke-width: 1;
+    filter: drop-shadow(0 8px 12px rgba(23, 20, 15, 0.14));
+  }
+
+  .side-nav-tab:active .side-nav-shape {
+    fill: var(--paper-dim);
   }
 
   .side-nav-tab:focus-visible {
-    outline: 2px solid var(--cmyk-yellow);
+    outline: 2px solid var(--riso-blue);
     outline-offset: 2px;
-    border-radius: 0 28px 28px 0;
   }
 
-  /* Bigger invisible hit area than the visible blob */
+  /* Bigger invisible tap area than the visible handle */
   .side-nav-tab::before {
     content: "";
     position: absolute;
-    inset: -8px -14px -8px 0;
+    inset: -8px -20px -8px 0;
   }
 
-  .liquid-wrap {
-    position: absolute;
-    inset: 0;
-    display: block;
-    transform-origin: left center;
-    pointer-events: none;
+  .side-nav-chev {
+    position: relative;
   }
 
-  .liquid {
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform-origin: left center;
-    filter: drop-shadow(3px 5px 7px rgba(23, 20, 15, 0.3));
-    animation: liquidBreathe 4.6s ease-in-out infinite;
-  }
-
-  .liquid-svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .liquid-svg .drop {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
-  .liquid-svg .drop-a {
-    animation: liquidDropA 3.8s ease-in-out infinite;
-  }
-
-  .liquid-svg .drop-b {
-    animation: liquidDropB 5.2s ease-in-out -1.7s infinite;
-  }
-
-  .liquid-chev {
-    position: absolute;
-    left: 5px;
-    top: 50px;
+  .side-nav-chev {
     width: 12px;
     height: 12px;
-    display: block;
-    filter: drop-shadow(0 1px 1px rgba(10, 20, 50, 0.35));
-    transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: transform 0.25s ease;
   }
 
-  .side-nav.is-open .liquid-chev {
+  .side-nav.is-open .side-nav-chev {
     transform: rotate(180deg);
-  }
-
-  /* Pops up out of the bezel on page load, then wobbles like a liquid
-     when the dock leaves and arrives (order matters: later wins). */
-  .side-nav.pop-in .liquid-wrap {
-    animation: liquidPop 1.15s cubic-bezier(0.3, 0.9, 0.4, 1) 0.45s backwards;
-  }
-
-  .side-nav.is-open .liquid-wrap {
-    animation: liquidOpen 0.9s ease-out;
-  }
-
-  .side-nav.is-closing .liquid-wrap {
-    animation: liquidClose 0.9s ease-out;
   }
 
   /* Dock is off-canvas now, so pages don't need to leave room for it */
@@ -2260,98 +2250,6 @@ img {
   }
 }
 
-@keyframes liquidBreathe {
-  0%,
-  100% {
-    transform: scale(1, 1);
-  }
-  50% {
-    transform: scale(1.07, 0.975);
-  }
-}
-
-@keyframes liquidPop {
-  0% {
-    transform: translateX(-38px) scale(0.4, 0.7);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  58% {
-    transform: translateX(3px) scale(1.24, 0.94);
-  }
-  78% {
-    transform: translateX(0) scale(0.94, 1.03);
-  }
-  100% {
-    transform: none;
-  }
-}
-
-@keyframes liquidOpen {
-  0% {
-    transform: none;
-  }
-  28% {
-    transform: scale(0.58, 1.06);
-  }
-  62% {
-    transform: scale(1.24, 0.95);
-  }
-  82% {
-    transform: scale(0.96, 1.02);
-  }
-  100% {
-    transform: none;
-  }
-}
-
-@keyframes liquidClose {
-  0% {
-    transform: none;
-  }
-  30% {
-    transform: scale(1.32, 0.94);
-  }
-  62% {
-    transform: scale(0.86, 1.04);
-  }
-  82% {
-    transform: scale(1.05, 0.99);
-  }
-  100% {
-    transform: none;
-  }
-}
-
-/* Droplets break off the flare and get reabsorbed (goo filter merges them) */
-@keyframes liquidDropA {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  45% {
-    transform: translate(1px, 8px) scale(0.8);
-  }
-  72% {
-    transform: translate(3px, 13px) scale(0.35);
-  }
-}
-
-@keyframes liquidDropB {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  45% {
-    transform: translate(1px, -8px) scale(0.8);
-  }
-  72% {
-    transform: translate(3px, -13px) scale(0.35);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .side-nav {
     transition-duration: 0.01s !important;
@@ -2361,14 +2259,7 @@ img {
     animation: none;
   }
 
-  .liquid,
-  .liquid-wrap,
-  .liquid-svg .drop {
-    animation: none !important;
-  }
-
-  .liquid-chev,
-  .side-nav-tab {
+  .side-nav-chev {
     transition-duration: 0.01s !important;
   }
 }
@@ -8740,6 +8631,28 @@ body.auth-page {
   margin: 0 auto;
 }
 
+.welcome__btn {
+  padding: 8px 18px;
+  color: var(--paper-white);
+  background: var(--ink);
+  border-radius: var(--r-pill);
+  font-size: 13.5px;
+}
+
+.welcome__btn i {
+  margin-left: 12px;
+  transition: var(--transition);
+}
+
+.welcome__btn:hover i {
+  margin-left: 18px;
+}
+
+.welcome__btn:hover {
+  color: var(--paper-dim);
+  box-shadow: 0 4px 12px rgba(23, 20, 15, 0.3);
+}
+
 .start-button {
   display: flex;
   width: 100%;
@@ -10090,5 +10003,1503 @@ body {
 @media (max-width: 340px) {
   .filter-sidebar {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Printing services: accordion gallery ---- */
+.accordion-gallery {
+  --ag-accent: #ffffff;
+  --ag-overlay: #17140f;
+  --ag-text: #ffffff;
+  --ag-gap: 16px; /* gap between panels, also used above the View All link */
+  --ag-radius: 28px; /* soft, generous corners */
+  --ag-inset: 24px; /* every label element sits on this inset from the panel edges */
+  --ag-media-size: 320px;
+  --ag-open-size: 480px; /* width (or height, stacked) of the open panel, set by the script */
+  --ag-dur: 0.4s;
+  --ag-ease: cubic-bezier(
+    0.22,
+    1,
+    0.36,
+    1
+  ); /* ease-out (quint): fast start, soft landing */
+
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--ag-gap);
+  width: 100%;
+  max-width: 100%;
+}
+
+.accordion-gallery--vertical {
+  flex-direction: column;
+}
+
+.ag-panel {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--ag-radius);
+  cursor: pointer;
+  display: block;
+  text-decoration: none;
+  outline: none;
+  /* no background here: a dark fill under the rounded clip bleeds out as a black fringe on the edges */
+  background: transparent;
+  box-shadow: 0 10px 24px -20px rgba(23, 20, 15, 0.3);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    flex-grow var(--ag-dur) var(--ag-ease),
+    box-shadow var(--ag-dur) var(--ag-ease);
+}
+
+.ag-panel--active {
+  box-shadow: 0 24px 40px -28px rgba(23, 20, 15, 0.4);
+}
+
+/* hairline edge so every panel has a crisp, straight outline */
+.ag-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: box-shadow var(--ag-dur) var(--ag-ease);
+}
+
+.ag-panel--active::after {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.ag-panel:focus-visible {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px var(--ag-overlay);
+}
+
+.ag-panel__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #1b1813; /* placeholder while photos load; clipped together with the photo as one layer */
+  /* hard clip so the moving photo can never poke square corners out of the rounded panel */
+  clip-path: inset(0 round var(--ag-radius));
+  transform: translateZ(0);
+}
+
+.ag-panel__media {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ag-media-size);
+  height: 100%;
+  transform: translate(-50%, -50%);
+  will-change: transform, filter;
+  backface-visibility: hidden;
+  transition:
+    transform calc(var(--ag-dur) * 1.15) var(--ag-ease),
+    filter var(--ag-dur) var(--ag-ease);
+}
+
+.accordion-gallery--vertical .ag-panel__media {
+  width: 100%;
+  height: var(--ag-media-size);
+}
+
+.ag-panel__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.ag-panel__overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ag-overlay) 18%, transparent) 0%,
+    transparent 30%,
+    transparent 42%,
+    color-mix(in srgb, var(--ag-overlay) 82%, transparent) 100%
+  );
+}
+
+/* darkens the panels that are not open */
+.ag-panel__dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--ag-overlay);
+  opacity: 0.35;
+  transition: opacity var(--ag-dur) var(--ag-ease);
+}
+
+/* index number, top-left, on the same left inset as the label below */
+.ag-panel__index {
+  position: absolute;
+  top: var(--ag-inset);
+  left: var(--ag-inset);
+  z-index: 2;
+  color: var(--ag-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--ag-dur) var(--ag-ease),
+    transform var(--ag-dur) var(--ag-ease);
+}
+
+/* The label is as wide as the open panel, so the text never reflows or truncates
+   while the panel grows; closed panels simply clip it. */
+.ag-panel__label {
+  position: absolute;
+  left: var(--ag-inset);
+  bottom: var(--ag-inset);
+  width: calc(var(--ag-open-size) - var(--ag-inset) * 2);
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.accordion-gallery--vertical .ag-panel__label {
+  width: auto;
+  right: var(--ag-inset);
+}
+
+.ag-panel__bar {
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: 3px;
+  min-height: 28px;
+  border-radius: 3px;
+  background: var(--ag-accent);
+  opacity: 0;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--ag-accent) 55%, transparent);
+  transition:
+    opacity var(--ag-dur) var(--ag-ease),
+    transform var(--ag-dur) var(--ag-ease);
+}
+
+.ag-panel__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+  opacity: 0;
+  transition:
+    opacity var(--ag-dur) var(--ag-ease),
+    transform var(--ag-dur) var(--ag-ease);
+}
+
+.ag-panel__text {
+  color: var(--ag-text);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: clamp(1.05rem, 1.5vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+.ag-panel__sub {
+  color: var(--ag-text);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  opacity: 0.78;
+  white-space: nowrap;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* round arrow, bottom-right of the label row, sits on the same baseline as the text */
+.ag-panel__go {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--ag-text);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition:
+    opacity var(--ag-dur) var(--ag-ease),
+    transform var(--ag-dur) var(--ag-ease),
+    background-color 0.3s ease;
+}
+
+.ag-panel__go svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  transition: transform 0.45s var(--ag-ease);
+}
+
+.ag-panel--active:hover .ag-panel__go {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.ag-panel--active:hover .ag-panel__go svg {
+  transform: translateX(3px);
+}
+
+/* un-animated layout (first paint, resize, orientation change) */
+.accordion-gallery.ag-no-anim .ag-panel,
+.accordion-gallery.ag-no-anim .ag-panel::after,
+.accordion-gallery.ag-no-anim .ag-panel__media,
+.accordion-gallery.ag-no-anim .ag-panel__dim,
+.accordion-gallery.ag-no-anim .ag-panel__index,
+.accordion-gallery.ag-no-anim .ag-panel__bar,
+.accordion-gallery.ag-no-anim .ag-panel__copy,
+.accordion-gallery.ag-no-anim .ag-panel__go {
+  transition: none !important;
+}
+
+/* Scroll-in: the whole panel (frame, edge line, shadow and label) slides up together,
+   staggered left to right. The script toggles .ag-in as the gallery enters/leaves the viewport. */
+.accordion-gallery:not(.ag-in) .ag-panel {
+  opacity: 0;
+}
+
+.accordion-gallery.ag-in .ag-panel {
+  animation: ag-enter 0.85s var(--ag-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 0.06s);
+}
+
+@keyframes ag-enter {
+  from {
+    opacity: 0;
+    transform: translateY(44px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-panel__media {
+    will-change: auto;
+  }
+
+  .accordion-gallery.ag-in .ag-panel {
+    animation: none;
+  }
+}
+
+/* wrapper on the page: hidden until the script has started, so the normal grids are the fallback */
+.accordion-wrap {
+  display: none;
+}
+
+/* spacing: tabs, gallery and the View All link are separated by one small, equal gap.
+   The category banner is gone and the hidden product panels no longer add a gap of their own. */
+.accordion-on .catalog-shell {
+  gap: 16px;
+}
+
+.accordion-on .catalog-panels {
+  display: none;
+}
+
+/* View All: bottom-right of the gallery */
+.services-viewall {
+  display: flex;
+  width: fit-content;
+  margin-left: auto; /* bottom-right, flush with the right edge of the last panel */
+  margin-top: var(--ag-gap, 16px);
+  gap: 10px;
+  padding: 0 0 2px;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  border-bottom: 1.5px solid currentColor;
+  transition:
+    gap 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+
+.services-viewall:hover {
+  gap: 14px;
+  border-bottom-color: currentColor;
+}
+
+.services-viewall i {
+  font-size: 0.85em;
+}
+
+@media (max-width: 700px) {
+  .accordion-gallery {
+    --ag-gap: 12px;
+    --ag-inset: 18px;
+    --ag-radius: 22px;
+  }
+
+  .accordion-on .catalog-shell {
+    gap: 12px;
+  }
+}
+
+.accordion-on .accordion-wrap {
+  display: block;
+}
+
+.accordion-on .catalog-panels .products-grid {
+  display: none;
+}
+
+/* ---- All printing services: product cards ---- */
+.all-services-section {
+  --pc-radius: 28px; /* same soft corners as the accordion */
+  --pc-pad: 10px; /* photo inset: inner radius = outer radius - this */
+  --pc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pc-dur: 0.4s;
+}
+
+.all-services-section .product-card {
+  position: relative;
+  padding: var(--pc-pad);
+  border-radius: var(--pc-radius);
+  background: var(--paper-white);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 24px -20px rgba(23, 20, 15, 0.3);
+  overflow: visible;
+  transition:
+    transform var(--pc-dur) var(--pc-ease),
+    box-shadow var(--pc-dur) var(--pc-ease),
+    border-color var(--pc-dur) var(--pc-ease);
+}
+
+.all-services-section .product-card:hover {
+  transform: translateY(-4px);
+  border-color: transparent;
+  box-shadow: 0 24px 40px -28px rgba(23, 20, 15, 0.4);
+}
+
+/* keyboard focus: ring on the whole card (the title link covers it) */
+.all-services-section .product-name a:focus-visible {
+  outline: none;
+}
+
+.all-services-section .product-card:has(.product-name a:focus-visible) {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px var(--ink);
+}
+
+/* photo: inset, rounded, no zoom on hover */
+.all-services-section .product-image {
+  aspect-ratio: 4 / 3;
+  border-radius: calc(var(--pc-radius) - var(--pc-pad));
+  clip-path: inset(0 round calc(var(--pc-radius) - var(--pc-pad)));
+  background: var(--paper-dim);
+}
+
+.all-services-section .product-image img {
+  transition: none;
+}
+
+.all-services-section .product-card:hover .product-image img {
+  transform: none;
+}
+
+/* category chip, in the same ink as the catalog tabs */
+.all-services-section .product-category {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: inline-block;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background: var(--cmyk-black);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.25);
+}
+
+.all-services-section
+  .product-card[data-category="Digital Printing"]
+  .product-category {
+  background: var(--cmyk-cyan);
+}
+
+.all-services-section
+  .product-card[data-category="RISO Printing"]
+  .product-category {
+  background: var(--cmyk-magenta);
+}
+
+.all-services-section
+  .product-card[data-category="Other Services"]
+  .product-category {
+  background: var(--cmyk-yellow);
+  color: var(--ink);
+}
+
+/* text block: names clamp to two lines so every price row lines up */
+.all-services-section .product-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 8px 8px;
+}
+
+.all-services-section .product-name {
+  margin: 0;
+  min-height: calc(1.3em * 2);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.all-services-section .product-name a {
+  color: inherit;
+}
+
+/* whole card is the link */
+.all-services-section .product-name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--pc-radius);
+}
+
+.all-services-section .product-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.all-services-section .product-price {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--riso-blue);
+  line-height: 1.1;
+}
+
+.all-services-section .product-price small {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.all-services-section .product-price strong {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* round arrow, same idea as the accordion's */
+.all-services-section .product-go {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper-white);
+  border: 1px solid var(--line);
+  transition:
+    background-color var(--pc-dur) var(--pc-ease),
+    color var(--pc-dur) var(--pc-ease),
+    border-color var(--pc-dur) var(--pc-ease);
+}
+
+.all-services-section .product-go i {
+  transition: transform var(--pc-dur) var(--pc-ease);
+}
+
+.all-services-section .product-card:hover .product-go {
+  color: var(--paper-white);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.all-services-section .product-card:hover .product-go i {
+  transform: translateX(2px);
+}
+
+/* motion: slide up as the grid scrolls in (staggered along each row),
+   and a quick fade-up whenever the filter or sort changes */
+.all-services-section .products-grid.pc-reveal .product-card:not(.pc-in) {
+  opacity: 0;
+}
+
+.all-services-section .product-card.pc-in {
+  animation: pc-in 0.7s var(--pc-ease) backwards;
+  animation-delay: var(--pc-d, 0s);
+}
+
+.all-services-section .product-card.pc-in.pc-refresh {
+  animation: pc-pop 0.45s var(--pc-ease) backwards;
+  animation-delay: var(--pc-d, 0s);
+}
+
+@keyframes pc-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
+@keyframes pc-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+@media (hover: none) {
+  .all-services-section .product-card:hover {
+    transform: none;
+  }
+}
+
+/* phones: two-up, tighter */
+@media (max-width: 560px) {
+  .all-services-section {
+    --pc-radius: 20px;
+    --pc-pad: 6px;
+  }
+
+  .all-services-section .product-image {
+    aspect-ratio: 1 / 1;
+  }
+
+  .all-services-section .product-category {
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+
+  .all-services-section .product-info {
+    gap: 10px;
+    padding: 10px 4px 4px;
+  }
+
+  .all-services-section .product-name {
+    font-size: 0.85rem;
+  }
+
+  .all-services-section .product-price small {
+    font-size: 9.5px;
+  }
+
+  .all-services-section .product-price strong {
+    font-size: 1rem;
+  }
+
+  .all-services-section .product-go {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+}
+
+/* =========================================================
+   Welcome section — slide-up entrance (main.php + sub-main.php)
+   Uses `translate` (not `transform`) and fill-mode "backwards",
+   so nothing snaps when the animation ends.
+   ========================================================= */
+
+@keyframes welcome-rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome__greeting,
+  .welcome__title span,
+  .welcome__lede,
+  .welcome__actions,
+  .welcome__facts {
+    animation: welcome-rise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .welcome__greeting {
+    animation-delay: 0.1s;
+  }
+  .welcome__title span:nth-child(1) {
+    animation-delay: 0.2s;
+  }
+  .welcome__title span:nth-child(2) {
+    animation-delay: 0.32s;
+  }
+  .welcome__lede {
+    animation-delay: 0.46s;
+  }
+  .welcome__actions {
+    animation-delay: 0.58s;
+  }
+  .welcome__facts {
+    animation-delay: 0.7s;
+  }
+}
+
+/* =========================================================
+   Welcome hero + 3D logo (main.php + sub-main.php)
+   Moved here from the inline <style> blocks. Image paths are
+   relative to this file (assets/css/), hence ../images/.
+   ========================================================= */
+
+/* ---------- Welcome ---------- */
+.welcome {
+  position: relative;
+  min-height: min(100svh, 900px);
+  display: flex;
+  align-items: center;
+  padding: clamp(88px, 12vh, 120px) 0 clamp(56px, 8vh, 96px);
+  background-color: var(--paper-dim);
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(100% - 220px),
+    var(--paper)
+  );
+  overflow: hidden;
+}
+
+.welcome__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 4vw, 72px);
+}
+
+.welcome__greeting {
+  margin: 0 0 16px;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.welcome__copy {
+  position: relative;
+  z-index: 1;
+}
+
+.welcome__title {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 3.4vw, 3.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.welcome__title span {
+  display: block;
+}
+
+.welcome__title span + span {
+  margin-top: 0.12em;
+}
+
+.welcome__lede {
+  max-width: 46ch;
+  margin: 0 0 28px;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.welcome__facts {
+  display: flex;
+  gap: 48px;
+  margin: 40px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  max-width: 460px;
+}
+
+.welcome__facts dt {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+
+.welcome__facts dd {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- 3D logo ---------- */
+.welcome__logo {
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 1;
+  perspective: 1400px;
+}
+
+.logo3d__enter {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: logo-enter 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.2s backwards;
+}
+
+.logo3d__scene {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(8deg) rotateY(-24deg);
+  will-change: transform;
+}
+
+.logo3d__layer,
+.logo3d__face,
+.logo3d__metal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* the rim: the logo's silhouette filled with polished titanium. A conic gradient gives
+ the bright and dark bands of a turned metal edge; --t (0 back, 1 front) brightens the
+ front lip so the edge reads as a bevel. */
+.logo3d__layer {
+  transform: translateZ(var(--z));
+  /* each layer is the logo itself, shaded darker towards the back, so every
+   coloured part gets sides in its own colour (the mask below clips both
+   the shading and the image to the logo's shape) */
+  background:
+    linear-gradient(rgba(0, 0, 0, var(--dk, 0)), rgba(0, 0, 0, var(--dk, 0))),
+    url("../images/plainlogo.png") center / contain no-repeat;
+}
+
+.logo3d__face {
+  transform: translateZ(10px);
+}
+
+.logo3d__layer,
+.logo3d__metal {
+  -webkit-mask: url("../images/plainlogo.png") center / contain no-repeat;
+  mask: url("../images/plainlogo.png") center / contain no-repeat;
+}
+
+/* smooth clear-coat over the printed colours (static, no moving highlight) */
+.logo3d__metal {
+  transform: translateZ(10.7px);
+  overflow: hidden;
+}
+
+.logo3d__metal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(0, 0, 0, 0.07) 100%
+  );
+}
+
+/* Polish pass during the flip-in: a bright band of light sweeps across the
+   face as the disc turns up to meet the viewer, with a soft wide sheen behind
+   it. Lives on the clear-coat layer, so the mask clips it to the logo shape.
+   Uses `translate` (JS never touches it) and rests at opacity 0, so it simply
+   disappears when the animation ends. */
+.logo3d__metal::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 50%;
+  opacity: 0;
+  pointer-events: none;
+  /* identical band to .logo3d__shimmer i (the cursor glint), so both lights
+     are the same shade, width and angle */
+  background: linear-gradient(
+    100deg,
+    transparent 10%,
+    rgba(255, 255, 255, 0.56) 50%,
+    transparent 90%
+  );
+  transform: skewX(-12deg);
+  animation: logo-gloss 0.95s cubic-bezier(0.4, 0, 0.3, 1) 0.1s backwards;
+}
+
+@keyframes logo-gloss {
+  0% {
+    opacity: 0;
+    translate: -110% 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 310% 0;
+  }
+}
+
+/* shimmer: a soft glint that follows the cursor (position set by the hero script).
+ Hidden by default, so touch / reduced-motion visitors never see it. */
+.logo3d__shimmer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0; /* main.js fades it in per frame */
+  transform: translateZ(11px);
+  -webkit-mask: url("../images/plainlogo.png") center / contain no-repeat;
+  mask: url("../images/plainlogo.png") center / contain no-repeat;
+}
+
+.logo3d__shimmer i {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 50%;
+  background: linear-gradient(
+    100deg,
+    transparent 10%,
+    rgba(255, 255, 255, 0.26) 50%,
+    transparent 90%
+  );
+  transform: translateX(100%) skewX(-12deg);
+}
+
+.logo3d__shadow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -7%;
+  height: 9%;
+  translate: 6% 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(23, 20, 15, 0.3),
+    transparent 70%
+  );
+  animation: halftone-in 1.6s ease 0.6s backwards;
+}
+
+/* The flip only animates transform. Opacity < 1 on a preserve-3d element forces
+   it flat, so fading the wrapper made the logo render without depth/perspective
+   until the last frame, then pop into 3D. The fade is on the leaf layers instead. */
+@keyframes logo-enter {
+  from {
+    transform: rotateY(-75deg) scale(0.8);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes logo-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.logo3d__layer,
+.logo3d__face,
+.logo3d__metal {
+  animation: logo-fade 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.2s backwards;
+}
+
+@keyframes halftone-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .welcome {
+    min-height: auto;
+    padding: 96px 0 56px;
+  }
+
+  .welcome__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome__logo {
+    max-width: 340px;
+    margin-top: 16px;
+  }
+
+  .welcome__facts {
+    gap: 32px;
+  }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .logo3d__layer:nth-of-type(even) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo3d__enter,
+  .logo3d__layer,
+  .logo3d__face,
+  .logo3d__metal,
+  .logo3d__metal::after,
+  .logo3d__shadow {
+    animation: none;
+  }
+}
+
+/* landscape phones: go back to side-by-side, there's no height to stack */
+@media (max-height: 500px) and (pointer: coarse) and (orientation: landscape) {
+  .welcome {
+    min-height: auto;
+    padding: 56px 0 32px;
+  }
+  .welcome__inner {
+    grid-template-columns: 1.1fr 0.9fr;
+    text-align: left;
+  }
+  .welcome__logo {
+    order: 0;
+    width: min(38vh, 240px);
+  }
+}
+
+/* =========================================================
+   Welcome hero — TABLET LAYOUT
+   Portrait tablets (641px–900px): centered stack, big logo,
+   auto-width button, stats as a centered card row.
+   Landscape tablets (901px–1180px): keep two columns, bigger type.
+   Keep this block AFTER the phone block.
+   ========================================================= */
+@media (min-width: 641px) and (max-width: 900px) {
+  .welcome {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 72px 0 56px;
+    background-image:
+      radial-gradient(
+        100% 45% at 50% 0%,
+        rgba(27, 130, 196, 0.13),
+        transparent 70%
+      ),
+      radial-gradient(
+        70% 35% at 100% 45%,
+        rgba(253, 10, 136, 0.07),
+        transparent 70%
+      ),
+      linear-gradient(to bottom, transparent calc(100% - 200px), var(--paper));
+  }
+
+  /* symmetric gutters so centered content is truly centered
+     (the dock is 48px wide here, or an edge tab at <=768px) */
+  body:has(.side-nav) .welcome .container {
+    width: 100%;
+    padding: 0 68px;
+  }
+
+  .welcome__inner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    text-align: center;
+  }
+
+  .welcome__logo {
+    order: -1;
+    width: min(56vw, 400px);
+    max-width: none;
+    margin: 0 auto;
+  }
+
+  .welcome__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .welcome__greeting {
+    margin: 0 0 16px;
+    padding: 7px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--paper-white);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .welcome__title {
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+    font-size: clamp(2.6rem, 7vw, 3.4rem);
+  }
+
+  .welcome__lede {
+    max-width: 38ch;
+    margin: 0 auto 28px;
+    font-size: 1.08rem;
+  }
+
+  .welcome__actions {
+    justify-content: center;
+  }
+
+  .welcome__btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 32px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .welcome__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 520px;
+    margin: 36px auto 0;
+    padding: 0;
+    border-top: 0;
+  }
+
+  .welcome__facts > div {
+    padding: 18px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--paper-white);
+  }
+
+  .welcome__facts dt {
+    font-size: 1.6rem;
+  }
+}
+
+/* =========================================================
+   All Printing Services — grid fits the space beside the sidebar
+   (fixes cards overflowing the right edge at ~901px–1100px,
+   where 3 fixed columns were wider than the room left of the
+   260px filter sidebar). Columns now auto-fit: 2 when tight,
+   3-4 when there is room. Keep this block LAST.
+   ========================================================= */
+@media (min-width: 901px) {
+  .browse-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+
+  .all-services-section .products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  }
+
+  .all-services-section .product-card {
+    min-width: 0;
+  }
+}
+
+/* =========================================================
+   Side-menu clearance — more breathing room on the left
+   Pages with the side dock (.side-nav): the content now keeps a
+   bigger minimum gap from the menu.
+     901px and up : menu ends at 96px  -> content starts >= 160px
+     769px-900px  : menu ends at 60px  -> content starts at 92px
+   (phones <= 768px use the small edge tab and are unchanged).
+   Keep this block LAST.
+   ========================================================= */
+@media (min-width: 901px) {
+  body:has(.side-nav) .container {
+    width: min(1312px, calc(100% - 208px)); /* 160px left + 48px right */
+    margin-left: max(160px, calc((100% - 1312px) / 2));
+    margin-right: auto;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 900px) {
+  body:has(.side-nav) .container {
+    padding: 0 20px 0 92px;
+  }
+
+  body:has(.side-nav) .welcome .container {
+    padding: 0 92px;
+  }
+}
+
+/* =========================================================
+   Smaller type + cleaner line breaks on phones and tablets
+   - hero title: smaller, and each line ("Active Media" /
+     "Designs & Printing") stays whole instead of splitting
+   - headings and short text use text-wrap: balance, long
+     paragraphs use text-wrap: pretty, so no single orphan word
+     ends up alone on the last line
+   Keep this block LAST.
+   ========================================================= */
+@media (max-width: 1180px) {
+  .welcome__title span {
+    white-space: nowrap;
+  }
+
+  .welcome__lede,
+  .welcome__greeting,
+  .section-title,
+  .section-subtitle,
+  .catalog-tab-text small,
+  .cta-content h2,
+  .cta-content p,
+  .process-step h3 {
+    text-wrap: balance;
+  }
+
+  .process-step p,
+  .footer-section p,
+  .contact-info li {
+    text-wrap: pretty;
+  }
+
+  .all-services-section .product-name {
+    text-wrap: balance;
+  }
+}
+
+/* tablets, portrait (641px-900px) */
+@media (min-width: 641px) and (max-width: 900px) {
+  .welcome__title {
+    font-size: clamp(2.1rem, 5.8vw, 2.9rem);
+  }
+  .welcome__lede {
+    font-size: 1rem;
+  }
+  .section-title {
+    font-size: clamp(1.5rem, 4vw, 1.9rem);
+  }
+  .section-subtitle {
+    font-size: 0.92rem;
+  }
+  .process-step h3 {
+    font-size: 1rem;
+  }
+  .process-step p {
+    font-size: 0.88rem;
+  }
+  .all-services-section .product-name {
+    font-size: clamp(0.88rem, 2.1vw, 0.98rem);
+  }
+}
+
+/* phones (640px and below) */
+@media (max-width: 640px) {
+  .section-title {
+    font-size: clamp(1.25rem, 5.4vw, 1.5rem);
+  }
+  .section-subtitle {
+    font-size: 0.84rem;
+  }
+  .process-step h3 {
+    font-size: 0.95rem;
+  }
+  .process-step p {
+    font-size: 0.82rem;
+  }
+  .cta-content h2 {
+    font-size: clamp(1.15rem, 5.2vw, 1.4rem);
+  }
+  .cta-content p {
+    font-size: 0.84rem;
+  }
+  .all-services-section .product-name {
+    font-size: 0.84rem;
+  }
+}
+
+/* =========================================================
+   Services accordion on phones (stacked mode, <= 700px)
+   Closed panels used to be grey, dim bars with no text, so the
+   section looked dead. Now every panel shows its photo in colour,
+   its name, and a small "+" so it's clear they can be tapped.
+   The !importants beat the inline styles main.js sets on closed
+   panels (opacity 0 / grayscale). Keep this block LAST.
+   ========================================================= */
+@media (max-width: 700px) {
+  .accordion-gallery--vertical
+    .ag-panel:not(.ag-panel--active)
+    .ag-panel__media {
+    filter: none !important;
+  }
+
+  .accordion-gallery--vertical .ag-panel:not(.ag-panel--active) .ag-panel__dim {
+    opacity: 0.12 !important;
+  }
+
+  /* darken the lower part so white text stays readable on bright photos */
+  .accordion-gallery--vertical
+    .ag-panel:not(.ag-panel--active)
+    .ag-panel__overlay {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ag-overlay) 72%, transparent) 0%,
+      color-mix(in srgb, var(--ag-overlay) 28%, transparent) 70%,
+      transparent 100%
+    );
+  }
+
+  /* name, vertically centred in the slim closed bar */
+  .accordion-gallery--vertical
+    .ag-panel:not(.ag-panel--active)
+    .ag-panel__label {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    align-items: center;
+  }
+
+  .accordion-gallery--vertical
+    .ag-panel:not(.ag-panel--active)
+    .ag-panel__copy {
+    opacity: 1 !important;
+    transform: none !important;
+    transition-delay: 0s !important;
+  }
+
+  .accordion-gallery--vertical
+    .ag-panel:not(.ag-panel--active)
+    .ag-panel__text {
+    font-size: 1rem;
+  }
+
+  .accordion-gallery--vertical .ag-panel:not(.ag-panel--active) .ag-panel__sub {
+    display: none;
+  }
+
+  /* "+" tap cue on the right of every closed panel */
+  .accordion-gallery--vertical
+    .ag-panel:not(.ag-panel--active)
+    .ag-panel__label::after {
+    content: "+";
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: var(--ag-text);
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .accordion-gallery--vertical .ag-panel:active {
+    filter: brightness(1.06);
+  }
+}
+
+/* Welcome wordmark, taken from the business card.
+   Both lines scale together from one width on the heading. */
+.welcome__title {
+  width: min(100%, 452px);
+  max-width: 100%;
+}
+
+.welcome__wordmark {
+  display: block;
+  width: 97.35%; /* same proportion as on the card */
+  height: auto;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.welcome__wordmark--sub {
+  width: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+  display: none;
+}
+
+/* tablets (centred layout) */
+@media (min-width: 641px) and (max-width: 900px) {
+  .welcome__title {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* =========================================================
+   Welcome — PHONE LAYOUT (<= 640px), main.php + sub-main.php
+   One centred column: swinging 3D logo, wordmark, button, stats.
+   Keep this block LAST.
+   ========================================================= */
+@media (max-width: 640px) {
+  .welcome {
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(32px + env(safe-area-inset-top, 0px)) 0
+      calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .welcome .welcome__inner,
+  body:has(.side-nav) .welcome .welcome__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 0 28px;
+    text-align: center;
+  }
+
+  .welcome__logo {
+    order: -1;
+    width: min(70vw, 36svh, 290px);
+    max-width: none;
+    margin: 0 auto;
+  }
+
+  .welcome__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .welcome__greeting {
+    margin: 0 0 12px;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere; /* long company names */
+  }
+
+  .welcome__title {
+    width: min(100%, 340px);
+    margin: 0 auto 26px;
+  }
+
+  .welcome__actions {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .welcome__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .welcome__btn:active {
+    transform: scale(0.98);
+  }
+
+  .welcome__facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    width: 100%;
+    max-width: none;
+    margin: 28px 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .welcome__facts > div + div {
+    border-left: 1px solid var(--line);
+  }
+
+  .welcome__facts dt {
+    font-size: 1.3rem;
+  }
+
+  .welcome__facts dd {
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 700px) {
+  .welcome .welcome__inner,
+  body:has(.side-nav) .welcome .welcome__inner {
+    gap: 22px;
+  }
+
+  .welcome__title {
+    width: min(84%, 290px);
+    margin-bottom: 18px;
+  }
+
+  .welcome__facts {
+    margin-top: 18px;
   }
 }

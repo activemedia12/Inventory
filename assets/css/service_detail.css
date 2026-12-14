@@ -14,6 +14,13 @@
    ========================================================== */
 
 /* ---------- Page scope + category ink ---------- */
+.pd-proof__sheet .main-image,
+.pd-thumbs .thumbnail,
+.product-base-image img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 .pd-page {
   --pd-ink: var(--cmyk-black);
   --pd-ink-strong: #0a0a0a; /* fills that carry white text */
@@ -164,14 +171,14 @@
   --ml: 18px; /* mark length */
   --mc: var(--ink-faint);
   position: relative;
-  padding: var(--pad);
-  background: var(--paper-dim);
-  border: 1px solid var(--line);
+  padding: 0;
+  background: none;
   border-radius: var(--r-lg);
 }
 
 .pd-proof::before {
   content: "";
+  display: none; /* crop marks removed */
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -200,17 +207,18 @@
   aspect-ratio: 1 / 1;
   max-height: 72vh;
   width: 100%;
-  background: var(--paper-white);
-  border-top: 3px solid var(--pd-ink);
-  box-shadow: var(--shadow-sm);
+  background: transparent;
+  border-radius: var(--r-lg);
+  box-shadow: none;
   overflow: hidden;
 }
 
 .pd-proof__sheet .main-image {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  padding: 18px;
+  object-fit: cover;
+  padding: 0;
+  border-radius: var(--r-lg);
 }
 
 .pd-thumbs {
@@ -223,10 +231,9 @@
 .pd-thumbs .thumbnail {
   width: 72px;
   height: 72px;
-  padding: 3px;
   object-fit: cover;
   background: var(--paper-white);
-  border: 1.5px solid var(--line);
+  border: 0;
   border-radius: var(--r-sm);
   cursor: pointer;
   opacity: 0.7;
@@ -235,13 +242,10 @@
 
 .pd-thumbs .thumbnail:hover {
   opacity: 1;
-  border-color: var(--ink-faint);
 }
 
 .pd-thumbs .thumbnail.active {
   opacity: 1;
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px var(--pd-tint);
 }
 
 /* ---------- Ticket head: category, name, price ---------- */

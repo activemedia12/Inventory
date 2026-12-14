@@ -45,23 +45,27 @@ $other_ids  = [18, 19, 20, 21];
 // Fetch products for each category
 $offset_result = $inventory->query("SELECT id, product_name, category, price 
                                     FROM products_offered 
-                                    WHERE id IN (" . implode(',', $offset_ids) . ") 
-                                    LIMIT 4");
+                                    WHERE id IN (" . implode(',', $offset_ids) . ") OR category = 'Offset Printing' 
+                                    ORDER BY (id IN (" . implode(',', $offset_ids) . ")) DESC, id 
+                                    LIMIT 5");
 
 $digital_result = $inventory->query("SELECT id, product_name, category, price 
                                      FROM products_offered 
-                                     WHERE id IN (" . implode(',', $digital_ids) . ") 
-                                     LIMIT 4");
+                                     WHERE id IN (" . implode(',', $digital_ids) . ") OR category = 'Digital Printing' 
+                                     ORDER BY (id IN (" . implode(',', $digital_ids) . ")) DESC, id 
+                                     LIMIT 5");
 
 $riso_result = $inventory->query("SELECT id, product_name, category, price 
                                   FROM products_offered 
-                                  WHERE id IN (" . implode(',', $riso_ids) . ") 
-                                  LIMIT 4");
+                                  WHERE id IN (" . implode(',', $riso_ids) . ") OR category = 'RISO Printing' 
+                                  ORDER BY (id IN (" . implode(',', $riso_ids) . ")) DESC, id 
+                                  LIMIT 5");
 
 $other_result = $inventory->query("SELECT id, product_name, category, price 
                                    FROM products_offered 
-                                   WHERE id IN (" . implode(',', $other_ids) . ") 
-                                   LIMIT 4");
+                                   WHERE id IN (" . implode(',', $other_ids) . ") OR category = 'Other Services' 
+                                   ORDER BY (id IN (" . implode(',', $other_ids) . ")) DESC, id 
+                                   LIMIT 5");
 
 if ($result === false) {
     die("Error executing query: " . $inventory->error);
@@ -165,99 +169,50 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
         </ul>
     </nav>
 
-    <!-- Site Intro — Scroll Expand -->
-    <section class="scroll-expand" id="site-intro"
-        data-start-width="36"
-        data-start-height="20"
-        data-pill-ratio="1"
-        data-mobile-start-width="21"
-        data-mobile-start-height="14"
-        data-end-radius="0"
-        data-media-zoom="1.5"
-        data-scroll-distance="0.8"
-        data-hold-distance="2"
-        data-smoothing="0.2"
-        data-overlay-scrim="0.5">
-
-        <div class="scroll-expand__track">
-            <div class="scroll-expand__stage">
-
-                <!-- The frame is what gets clipped open as you scroll -->
-                <div class="scroll-expand__frame">
-
-                    <!-- Media: minimal ink panel + mark, built in CSS so it
-                         stays crisp at any size. Swap for a real photo any
-                         time: <img class="scroll-expand__media" src="..."> -->
-                    <div class="scroll-expand__media intro-media">
-                        <div class="intro-media__grid"></div>
-                        <img src="../assets/images/plainlogo.png" alt="" class="intro-media__mark">
-                        <span class="intro-media__rule"></span>
+    <!-- Welcome -->
+    <section class="welcome" id="welcome">
+        <div class="container welcome__inner">
+            <div class="welcome__copy">
+                <?php
+                $welcome_name = !empty($user_data['first_name'])
+                    ? $user_data['first_name']
+                    : (!empty($user_data['company_name']) ? $user_data['company_name'] : '');
+                ?>
+                <p class="welcome__greeting">Welcome back<?php echo $welcome_name !== '' ? ', ' . htmlspecialchars($welcome_name) : ''; ?></p>
+                <h1 class="welcome__title">
+                    <span><img class="welcome__wordmark" src="../assets/images/active-media-wordmark.png" alt="Active Media" width="671" height="220"></span>
+                    <span><img class="welcome__wordmark welcome__wordmark--sub" src="../assets/images/designs-printing-wordmark.png" alt="Designs &amp; Printing" width="689" height="60"></span>
+                </h1>
+                <div class="welcome__actions">
+                    <a href="#services" class="welcome__btn">Browse services<i class="fas fa-arrow-right"></i></a>
+                </div>
+                <dl class="welcome__facts">
+                    <div>
+                        <dt>1,000+</dt>
+                        <dd>businesses served</dd>
                     </div>
+                    <div>
+                        <dt>10+</dt>
+                        <dd>years in service</dd>
+                    </div>
+                </dl>
+            </div>
 
-                    <div class="scroll-expand__scrim"></div>
-
-                    <!-- Fades in only once the frame reaches full bleed -->
-                    <div class="scroll-expand__overlay">
-                        <div class="intro-overlay">
-                            <span class="intro-overlay__eyebrow">Active Media Designs & Printing</span>
-                            <h1 class="intro-overlay__title">One of the finest printing services of <span class="registered" data-text="Bulacan.">Bulacan.</span></h1>
-                            <p class="intro-overlay__text">From offset runs that scale to thousands of pieces, to same-day digital jobs and vibrant RISO printing, we handle every job in-house flyers, business cards, packaging, and large-format runs with the quality and turnaround your business can count on.</p>
-
-                            <div class="intro-overlay__highlights">
-                                <div class="intro-highlight">
-                                    <span class="intro-highlight__icon"><i class="fas fa-industry"></i></span>
-                                    <span class="intro-highlight__title">Offset Printing</span>
-                                    <span class="intro-highlight__text">High-volume runs, consistent quality</span>
-                                </div>
-                                <div class="intro-highlight">
-                                    <span class="intro-highlight__icon"><i class="fas fa-print"></i></span>
-                                    <span class="intro-highlight__title">Digital Printing</span>
-                                    <span class="intro-highlight__text">Fast turnaround, sharp detail</span>
-                                </div>
-                                <div class="intro-highlight">
-                                    <span class="intro-highlight__icon"><i class="fas fa-tint"></i></span>
-                                    <span class="intro-highlight__title">RISO Printing</span>
-                                    <span class="intro-highlight__text">Eco-friendly, vibrant texture</span>
-                                </div>
-                                <div class="intro-highlight">
-                                    <span class="intro-highlight__icon"><i class="fas fa-cogs"></i></span>
-                                    <span class="intro-highlight__title">Finishing &amp; More</span>
-                                    <span class="intro-highlight__text">Binding, cutting, custom touches</span>
-                                </div>
-                            </div>
-
-                            <div class="intro-overlay__stats">
-                                <div class="intro-stat">
-                                    <span class="intro-stat__value">Over 1000+ clients</span>
-                                    <span class="intro-stat__label">Satisfied customers</span>
-                                </div>
-                                <div class="intro-stat">
-                                    <span class="intro-stat__value">Fast & Free delivery nationwide</span>
-                                    <span class="intro-stat__label">Quick turnaround</span>
-                                </div>
-                                <div class="intro-stat">
-                                    <span class="intro-stat__value">10+ years in service</span>
-                                    <span class="intro-stat__label">Locally based</span>
-                                </div>
-                            </div>
-
-                            <div class="hero-actions">
-                                <a href="#services" class="btn btn-primary">Explore Services</a>
-                                <a href="view_cart.php" class="btn btn-secondary">Request a Quote</a>
-                            </div>
-                        </div>
+            <div class="welcome__logo" id="logo3d">
+                <div class="logo3d__shadow" aria-hidden="true"></div>
+                <div class="logo3d__enter">
+                    <div class="logo3d__scene" id="logoScene">
+                        <?php /* stacked, metal-filled copies of the logo shape give the disc a polished rim when it tilts */ ?>
+                        <?php $layers = 10; ?>
+                        <?php for ($i = 0; $i < $layers; $i++):
+                            $t = $i / ($layers - 1); ?>
+                            <span class="logo3d__layer" aria-hidden="true" style="--z:<?php echo round(-10 + $t * 19, 2); ?>px;--dk:<?php echo round(0.1 + (1 - $t) * 0.45, 2); ?>"></span>
+                        <?php endfor; ?>
+                        <img class="logo3d__face" src="../assets/images/plainlogo.png" alt="Active Media Designs &amp; Printing logo">
+                        <span class="logo3d__metal" aria-hidden="true"></span>
+                        <span class="logo3d__shimmer" aria-hidden="true"><i></i></span>
                     </div>
                 </div>
-
-                <!-- Held over the resting frame, lifts away as it opens -->
-                <div class="scroll-expand__title">
-                    <span class="se-line"><span class="se-line__inner" style="--i:0">Welcome to</span></span>
-                    <span class="se-line"><span class="se-line__inner" style="--i:1">Active Media</span></span>
-                </div>
-
-                <!-- Disappears the moment you start scrolling -->
-                <div class="scroll-expand__hint">Scroll <i class="fas fa-arrow-down"></i></div>
-
             </div>
         </div>
     </section>
@@ -306,23 +261,13 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
                 <div class="catalog-panels">
                     <?php if ($offset_result && $offset_result->num_rows > 0): ?>
                         <div class="catalog-panel active" id="offset" data-ink="black" role="tabpanel">
-                            <div class="panel-spotlight">
-                                <span class="panel-spotlight-icon"><i class="fas fa-industry"></i></span>
-                                <div class="panel-spotlight-text">
-                                    <h3>Offset Printing</h3>
-                                    <p>Ideal for large volume printing with consistent quality.</p>
-                                </div>
-                                <a href="#all-services" class="view-all" data-category="Offset Printing">
-                                    View All <i class="fas fa-arrow-right"></i>
-                                </a>
-                            </div>
                             <div class="products-grid">
                                 <?php while ($row = $offset_result->fetch_assoc()): ?>
                                     <div class="product-card">
                                         <div class="product-image">
                                             <span class="category-badge">Offset</span>
                                             <a href="../pages/website/service_detail.php?id=<?php echo $row['id']; ?>">
-                                                <img src="../assets/images/services/service-<?php echo $row['id']; ?>.jpg" alt="<?php echo $row["product_name"]; ?>">
+                                                <img src="../assets/images/services/service-<?php echo $row['id']; ?>.jpg" alt="<?php echo $row["product_name"]; ?>" loading="lazy" decoding="async">
                                             </a>
                                             <div class="product-overlay">
                                                 <a href="../pages/website/service_detail.php?id=<?php echo $row['id']; ?>" class="btn btn-outline">View Details</a>
@@ -344,23 +289,13 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
 
                     <?php if ($digital_result && $digital_result->num_rows > 0): ?>
                         <div class="catalog-panel" id="digital" data-ink="cyan" role="tabpanel">
-                            <div class="panel-spotlight">
-                                <span class="panel-spotlight-icon"><i class="fas fa-print"></i></span>
-                                <div class="panel-spotlight-text">
-                                    <h3>Digital Printing</h3>
-                                    <p>Fast, high-quality printing for short to medium runs.</p>
-                                </div>
-                                <a href="#all-services" class="view-all" data-category="Digital Printing">
-                                    View All <i class="fas fa-arrow-right"></i>
-                                </a>
-                            </div>
                             <div class="products-grid">
                                 <?php while ($row = $digital_result->fetch_assoc()): ?>
                                     <div class="product-card">
                                         <div class="product-image">
                                             <span class="category-badge">Digital</span>
                                             <a href="../pages/website/service_detail.php?id=<?php echo $row['id']; ?>">
-                                                <img src="../assets/images/services/service-<?php echo $row['id']; ?>.jpg" alt="<?php echo $row["product_name"]; ?>">
+                                                <img src="../assets/images/services/service-<?php echo $row['id']; ?>.jpg" alt="<?php echo $row["product_name"]; ?>" loading="lazy" decoding="async">
                                             </a>
                                             <div class="product-overlay">
                                                 <a href="../pages/website/service_detail.php?id=<?php echo $row['id']; ?>" class="btn btn-outline">View Details</a>
@@ -382,23 +317,13 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
 
                     <?php if ($riso_result && $riso_result->num_rows > 0): ?>
                         <div class="catalog-panel" id="riso" data-ink="magenta" role="tabpanel">
-                            <div class="panel-spotlight">
-                                <span class="panel-spotlight-icon"><i class="fas fa-tint"></i></span>
-                                <div class="panel-spotlight-text">
-                                    <h3>RISO Printing</h3>
-                                    <p>Eco-friendly printing with vibrant, unique results.</p>
-                                </div>
-                                <a href="#all-services" class="view-all" data-category="RISO Printing">
-                                    View All <i class="fas fa-arrow-right"></i>
-                                </a>
-                            </div>
                             <div class="products-grid">
                                 <?php while ($row = $riso_result->fetch_assoc()): ?>
                                     <div class="product-card">
                                         <div class="product-image">
                                             <span class="category-badge">RISO</span>
                                             <a href="../pages/website/service_detail.php?id=<?php echo $row['id']; ?>">
-                                                <img src="../assets/images/services/service-<?php echo $row['id']; ?>.jpg" alt="<?php echo $row["product_name"]; ?>">
+                                                <img src="../assets/images/services/service-<?php echo $row['id']; ?>.jpg" alt="<?php echo $row["product_name"]; ?>" loading="lazy" decoding="async">
                                             </a>
                                             <div class="product-overlay">
                                                 <a href="../pages/website/service_detail.php?id=<?php echo $row['id']; ?>" class="btn btn-outline">View Details</a>
@@ -420,23 +345,13 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
 
                     <?php if ($other_result && $other_result->num_rows > 0): ?>
                         <div class="catalog-panel" id="other" data-ink="yellow" role="tabpanel">
-                            <div class="panel-spotlight">
-                                <span class="panel-spotlight-icon"><i class="fas fa-cogs"></i></span>
-                                <div class="panel-spotlight-text">
-                                    <h3>Other Services</h3>
-                                    <p>Additional printing and finishing services.</p>
-                                </div>
-                                <a href="#all-services" class="view-all" data-category="Other Services">
-                                    View All <i class="fas fa-arrow-right"></i>
-                                </a>
-                            </div>
                             <div class="products-grid">
                                 <?php while ($row = $other_result->fetch_assoc()): ?>
                                     <div class="product-card">
                                         <div class="product-image">
                                             <span class="category-badge">Other</span>
                                             <a href="../pages/website/service_detail.php?id=<?php echo $row['id']; ?>">
-                                                <img src="../assets/images/services/service-<?php echo $row['id']; ?>.jpg" alt="<?php echo $row["product_name"]; ?>">
+                                                <img src="../assets/images/services/service-<?php echo $row['id']; ?>.jpg" alt="<?php echo $row["product_name"]; ?>" loading="lazy" decoding="async">
                                             </a>
                                             <div class="product-overlay">
                                                 <a href="../pages/website/service_detail.php?id=<?php echo $row['id']; ?>" class="btn btn-outline">View Details</a>
@@ -455,6 +370,12 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
                             </div>
                         </div>
                     <?php endif; ?>
+                </div>
+                <div class="accordion-wrap">
+                    <div id="servicesAccordion"></div>
+                    <a href="#all-services" class="view-all services-viewall" id="servicesViewAll" data-category="Offset Printing">
+                        View All <i class="fas fa-arrow-right"></i>
+                    </a>
                 </div>
             </div>
         </div>
@@ -539,17 +460,17 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
                         while ($row = $result->fetch_assoc()) {
                             echo '<div class="product-card" data-category="' . $row["category"] . '" data-price="' . (float) $row["price"] . '">';
                             echo '  <div class="product-image">';
-                            echo '    <a href="../pages/website/service_detail.php?id=' . $row['id'] . '">';
-                            echo '      <img src="../assets/images/services/service-' . $row['id'] . '.jpg" alt="' . $row["product_name"] . '">';
+                            echo '    <a href="../pages/website/service_detail.php?id=' . $row['id'] . '" tabindex="-1" aria-hidden="true">';
+                            echo '      <img src="../assets/images/services/service-' . $row['id'] . '.jpg" alt="' . $row["product_name"] . '" loading="lazy" decoding="async">';
                             echo '    </a>';
-                            echo '    <div class="product-overlay">';
-                            echo '      <a href="../pages/website/service_detail.php?id=' . $row['id'] . '" class="btn btn-outline">View Details</a>';
-                            echo '    </div>';
+                            echo '    <span class="product-category">' . $row["category"] . '</span>';
                             echo '  </div>';
                             echo '  <div class="product-info">';
                             echo '    <h3 class="product-name"><a href="../pages/website/service_detail.php?id=' . $row['id'] . '">' . $row["product_name"] . '</a></h3>';
-                            echo '    <span class="product-category">' . $row["category"] . '</span>';
-                            echo '    <div class="product-price">From ₱' . number_format($row["price"], 2) . '</div>';
+                            echo '    <div class="product-foot">';
+                            echo '      <div class="product-price"><small>From</small><strong>₱' . number_format($row["price"], 2) . '</strong></div>';
+                            echo '      <span class="product-go" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>';
+                            echo '    </div>';
                             echo '  </div>';
                             echo '</div>';
                         }
@@ -693,7 +614,10 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
                 e.preventDefault();
                 var tab = document.querySelector('.catalog-tab[data-target="' + link.dataset.service + '"]');
                 if (tab) tab.click();
-                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                section.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
             });
         });
     </script>
@@ -1529,6 +1453,7 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
         window.deleteConversation = deleteConversation;
         window.scrollToNewMessages = scrollToNewMessages;
     </script>
+
 </body>
 
 </html>

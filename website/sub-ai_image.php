@@ -69,10 +69,10 @@ if (isset($_SESSION['user_id'])) {
             <li class="has-sub">
                 <a href="main.php"><i class="fas fa-home"></i><span class="side-nav-label">Home</span></a>
                 <ul class="side-nav-sub" aria-label="Printing services">
-                    <li><a href="main.php#offset" data-service="offset"><span class="side-nav-dot" data-ink="black" aria-hidden="true"></span><span class="side-nav-label">Offset Printing</span></a></li>
-                    <li><a href="main.php#digital" data-service="digital"><span class="side-nav-dot" data-ink="cyan" aria-hidden="true"></span><span class="side-nav-label">Digital Printing</span></a></li>
-                    <li><a href="main.php#riso" data-service="riso"><span class="side-nav-dot" data-ink="magenta" aria-hidden="true"></span><span class="side-nav-label">RISO Printing</span></a></li>
-                    <li><a href="main.php#other" data-service="other"><span class="side-nav-dot" data-ink="yellow" aria-hidden="true"></span><span class="side-nav-label">Other Services</span></a></li>
+                    <li><a href="sub-main.php#offset" data-service="offset"><span class="side-nav-dot" data-ink="black" aria-hidden="true"></span><span class="side-nav-label">Offset Printing</span></a></li>
+                    <li><a href="sub-main.php#digital" data-service="digital"><span class="side-nav-dot" data-ink="cyan" aria-hidden="true"></span><span class="side-nav-label">Digital Printing</span></a></li>
+                    <li><a href="sub-main.php#riso" data-service="riso"><span class="side-nav-dot" data-ink="magenta" aria-hidden="true"></span><span class="side-nav-label">RISO Printing</span></a></li>
+                    <li><a href="sub-main.php#other" data-service="other"><span class="side-nav-dot" data-ink="yellow" aria-hidden="true"></span><span class="side-nav-label">Other Services</span></a></li>
                 </ul>
             </li>
             <li><a href="sub-ai_image.php" class="active"><i class="fas fa-robot"></i><span class="side-nav-label">AI Services</span></a></li>
@@ -90,8 +90,8 @@ if (isset($_SESSION['user_id'])) {
     <section class="ai-tool-section hide">
         <div class="container">
             <div class="section-header">
-                <span class="section-eyebrow"><span class="reg-mark"></span> 
-                Powered by 
+                <span class="section-eyebrow"><span class="reg-mark"></span>
+                    Powered by
                     <div class="gemini-logo">
                         <span class="gemini-sparkle"></span>
                         <span class="gemini-text">Gemini</span>
@@ -269,7 +269,7 @@ if (isset($_SESSION['user_id'])) {
                         <a href=""><i class="fab fa-linkedin-in"></i></a>
                     </div>
                 </div>
-                
+
                 <div class="footer-section">
                     <h3>Services</h3>
                     <ul>
@@ -279,7 +279,7 @@ if (isset($_SESSION['user_id'])) {
                         <li><a href="sub-main.php #other">Other Services</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-section">
                     <h3>Company</h3>
                     <ul>
@@ -289,7 +289,7 @@ if (isset($_SESSION['user_id'])) {
                         <li><a href="sub-about.php">Testimonials</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-section">
                     <h3>Support</h3>
                     <ul>
@@ -299,7 +299,7 @@ if (isset($_SESSION['user_id'])) {
                         <li><a href="sub-contact.php">Returns</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-section">
                     <h3>Contact Info</h3>
                     <ul class="contact-info">
@@ -309,7 +309,7 @@ if (isset($_SESSION['user_id'])) {
                     </ul>
                 </div>
             </div>
-            
+
             <div class="footer-bottom">
                 <div class="copyright">
                     <p>&copy; 2025 Active Media Designs & Printing. All rights reserved.</p>

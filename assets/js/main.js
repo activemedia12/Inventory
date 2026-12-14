@@ -92,42 +92,19 @@
   tab.setAttribute("aria-label", "Open menu");
   tab.setAttribute("aria-expanded", "false");
   tab.setAttribute("aria-controls", nav.id);
-  // A blob of ink welling up out of the edge. The goo filter (blur, then a
-  // hard alpha threshold) is what makes the droplets stretch and merge
-  // into the body; the gloss + rim sit on top, un-filtered, for depth.
-  const BLOB =
-    "M0 2C0 22 7 30 15 38C23 46 26 50 26 56C26 62 23 66 15 74C7 82 0 90 0 110Z";
   tab.innerHTML =
-    '<span class="liquid-wrap"><span class="liquid">' +
-    '<svg class="liquid-svg" viewBox="0 0 40 112" width="40" height="112" ' +
-    'aria-hidden="true" focusable="false"><defs>' +
-    '<filter id="liquidGoo" filterUnits="userSpaceOnUse" x="-6" y="-6" ' +
-    'width="52" height="124" color-interpolation-filters="sRGB">' +
-    '<feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="b"/>' +
-    '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -9"/>' +
-    "</filter>" +
-    '<linearGradient id="liquidGrad" gradientUnits="userSpaceOnUse" x1="4" y1="6" x2="30" y2="108">' +
-    '<stop offset="0" stop-color="#4b78d0"/><stop offset=".45" stop-color="#24478f"/>' +
-    '<stop offset="1" stop-color="#1b3568"/></linearGradient>' +
-    '<clipPath id="liquidClip"><path d="' +
-    BLOB +
-    '"/></clipPath></defs>' +
-    '<g filter="url(#liquidGoo)" fill="url(#liquidGrad)">' +
-    '<path d="' +
-    BLOB +
-    '"/>' +
-    '<circle class="drop drop-a" cx="6" cy="27" r="3.2"/>' +
-    '<circle class="drop drop-b" cx="5" cy="86" r="2.6"/></g>' +
-    '<g clip-path="url(#liquidClip)">' +
-    '<path d="' +
-    BLOB +
-    '" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.6"/>' +
-    '<ellipse cx="15" cy="45" rx="6.5" ry="2.3" transform="rotate(38 15 45)" fill="#fff" fill-opacity=".34"/>' +
-    '<circle cx="21" cy="55" r="1.3" fill="#fff" fill-opacity=".45"/></g></svg>' +
-    '<svg class="liquid-chev" viewBox="0 0 12 12" aria-hidden="true">' +
-    '<path d="M4 1.5 8.5 6 4 10.5" fill="none" stroke="#fff" stroke-width="1.9" ' +
-    'stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>';
+    '<svg class="side-nav-shape" viewBox="0 0 22 80" aria-hidden="true">' +
+    '<path d="M0 0H.5C.5 16 21.5 12 21.5 30V50C21.5 68 .5 64 .5 80H0Z" stroke="none"/>' +
+    '<path d="M.5 0C.5 16 21.5 12 21.5 30V50C21.5 68 .5 64 .5 80" style="fill:none"/></svg>' +
+    '<svg class="side-nav-chev" viewBox="0 0 12 12" aria-hidden="true">' +
+    '<path d="M4 1.5 8.5 6 4 10.5" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>';
   nav.appendChild(tab);
+
+  // Dims the page while the menu is open; tapping it closes the menu
+  const dim = document.createElement("div");
+  dim.className = "side-nav-dim";
+  nav.after(dim);
 
   // Pop out of the bezel on load
   nav.classList.add("pop-in");
@@ -447,6 +424,9 @@ document.addEventListener("DOMContentLoaded", function () {
     } else if (sortValue === "price-high") {
       sortByPrice(visibleCards, "desc");
     }
+
+    // animate the cards that are now showing (skipped for the first call on page load)
+    if (window.__pcReady && window.pcRefreshCards) window.pcRefreshCards();
   }
 
   function sortByName(cards) {
@@ -519,6 +499,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Initialize filtering on page load
   filterProducts();
+  window.__pcReady = true;
 });
 
 function autoResize(textarea) {
@@ -1663,6 +1644,593 @@ function autoResize(textarea) {
       };
       header.addEventListener("touchend", endDrag);
       header.addEventListener("touchcancel", endDrag);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+/* ---- Printing services: accordion gallery (port of the React Bits AccordionGallery, CSS transitions instead of GSAP) ---- */
+(function () {
+  function createAccordionGallery(host, options) {
+    var o = {
+      defaultIndex: 1,
+      accentColor: "#ffffff",
+      overlayColor: "#17140f",
+      textColor: "#ffffff",
+      height: 480,
+      mobileHeight: 520,
+      mobileQuery: "(max-width: 700px)",
+      expandRatio: 0.52,
+      duration: 0.4,
+      parallax: 0.5,
+      inactiveScale: 1, // 1 = no zoom; raise (e.g. 1.12) to zoom closed panels in slightly
+      hoverDelay: 40, // ms of intent before a hover opens a panel (stops flicker while panels move)
+      labelDelay: 0.05,
+      stagger: 0.05,
+      showLabels: true,
+      grayscale: true,
+      label: "Image accordion gallery",
+    };
+    for (var key in options) o[key] = options[key];
+
+    var reduced = !!(
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+    var mq = window.matchMedia ? window.matchMedia(o.mobileQuery) : null;
+    var vertical = !!(mq && mq.matches);
+    var panels = [];
+    var active = 0;
+    var mediaSize = 320;
+    var hoverTimer = null;
+    var ARROW =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+    host.classList.add("accordion-gallery");
+    host.setAttribute("role", "list");
+    host.setAttribute("aria-label", o.label);
+    host.style.setProperty("--ag-accent", o.accentColor);
+    host.style.setProperty("--ag-overlay", o.overlayColor);
+    host.style.setProperty("--ag-text", o.textColor);
+    host.style.setProperty("--ag-dur", (reduced ? 0 : o.duration) + "s");
+
+    function clamp(v, lo, hi) {
+      return Math.min(Math.max(v, lo), hi);
+    }
+
+    function mk(tag, cls) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      return node;
+    }
+
+    function applyOrientation() {
+      host.classList.toggle("accordion-gallery--vertical", vertical);
+      host.style.height = (vertical ? o.mobileHeight : o.height) + "px";
+    }
+
+    function measure() {
+      var rect = host.getBoundingClientRect();
+      var total = vertical ? rect.height : rect.width;
+      var cs = window.getComputedStyle(host);
+      var gap = parseFloat(vertical ? cs.rowGap : cs.columnGap) || 0;
+      var usable = Math.max(total - gap * (panels.length - 1), 120);
+      var r = clamp(o.expandRatio, 0.2, 0.9);
+      mediaSize = Math.max(140, usable * r * 1.22);
+      host.style.setProperty("--ag-media-size", mediaSize + "px");
+      host.style.setProperty("--ag-open-size", usable * r + "px");
+    }
+
+    function layout(animate) {
+      var count = panels.length;
+      if (!count) return;
+      var r = clamp(o.expandRatio, 0.2, 0.9);
+      var grow = count > 1 ? (r * (count - 1)) / (1 - r) : 1;
+      var instant = !animate || reduced;
+      if (instant) host.classList.add("ag-no-anim");
+
+      panels.forEach(function (p, i) {
+        var isActive = i === active;
+        p.el.style.flexGrow = isActive ? grow : 1;
+        p.el.classList.toggle("ag-panel--active", isActive);
+        if (isActive) p.el.setAttribute("aria-current", "true");
+        else p.el.removeAttribute("aria-current");
+
+        var drift = clamp(active - i, -1.5, 1.5);
+        var shift = drift * o.parallax * mediaSize * 0.06;
+        var x = vertical || isActive ? 0 : shift;
+        var y = vertical && !isActive ? shift : 0;
+        p.media.style.transform =
+          "translate(calc(-50% + " +
+          x +
+          "px), calc(-50% + " +
+          y +
+          "px)) scale(" +
+          (isActive ? 1 : o.inactiveScale) +
+          ")";
+        p.media.style.filter =
+          "grayscale(" + (o.grayscale && !isActive ? 1 : 0) + ")";
+        p.dim.style.opacity = isActive ? 0 : 0.35;
+
+        if (o.showLabels) {
+          // the index drops in from above, the rest rise from below; they arrive in sequence
+          var parts = [p.index, p.bar, p.copy, p.go];
+          parts.forEach(function (part, k) {
+            if (!part) return;
+            var hidden = part === p.index ? -10 : 14;
+            part.style.opacity = isActive ? 1 : 0;
+            part.style.transform =
+              "translateY(" + (isActive ? 0 : hidden) + "px)";
+            part.style.transitionDuration =
+              (isActive ? o.duration : o.duration * 0.45) + "s";
+            part.style.transitionDelay =
+              isActive && !reduced ? o.labelDelay + k * o.stagger + "s" : "0s";
+          });
+        }
+      });
+
+      if (instant) {
+        void host.offsetWidth; // flush so the un-animated styles apply immediately
+        host.classList.remove("ag-no-anim");
+      }
+    }
+
+    function setActive(i) {
+      if (i === active || i < 0 || i >= panels.length) return;
+      active = i;
+      layout(true);
+    }
+
+    function setItems(list, start) {
+      clearTimeout(hoverTimer);
+      host.textContent = "";
+      panels = [];
+      active = clamp(
+        start == null ? o.defaultIndex : start,
+        0,
+        Math.max(0, list.length - 1),
+      );
+
+      list.forEach(function (item, i) {
+        var el = mk(item.link ? "a" : "div", "ag-panel");
+        if (item.link) el.href = item.link;
+        el.setAttribute("role", "listitem");
+        el.tabIndex = 0;
+        el.setAttribute(
+          "aria-label",
+          item.label + (item.sub ? ", " + item.sub : ""),
+        );
+
+        var frame = mk("span", "ag-panel__frame");
+        el.style.setProperty("--i", i);
+        var media = mk("span", "ag-panel__media");
+        var img = mk("img");
+        img.src = item.image;
+        img.alt = item.alt || item.label || "";
+        img.draggable = false;
+        img.decoding = "async";
+        media.appendChild(img);
+        var overlay = mk("span", "ag-panel__overlay");
+        overlay.setAttribute("aria-hidden", "true");
+        var dim = mk("span", "ag-panel__dim");
+        dim.setAttribute("aria-hidden", "true");
+        frame.append(media, overlay, dim);
+        el.appendChild(frame);
+
+        var index = null;
+        var bar = null;
+        var copy = null;
+        var go = null;
+        if (o.showLabels) {
+          index = mk("span", "ag-panel__index");
+          index.setAttribute("aria-hidden", "true");
+          index.textContent = (i < 9 ? "0" : "") + (i + 1);
+          el.appendChild(index);
+
+          var label = mk("span", "ag-panel__label");
+          label.setAttribute("aria-hidden", "true");
+          bar = mk("span", "ag-panel__bar");
+          copy = mk("span", "ag-panel__copy");
+          var text = mk("span", "ag-panel__text");
+          text.textContent = item.label;
+          copy.appendChild(text);
+          if (item.sub) {
+            var sub = mk("span", "ag-panel__sub");
+            sub.textContent = item.sub;
+            copy.appendChild(sub);
+          }
+          label.append(bar, copy);
+          if (item.link) {
+            go = mk("span", "ag-panel__go");
+            go.innerHTML = ARROW;
+            label.appendChild(go);
+          }
+          el.appendChild(label);
+        }
+
+        // mouse: hover (after a short intent delay) expands; touch: first tap expands, second tap follows the link
+        el.addEventListener("pointerenter", function (e) {
+          if (e.pointerType === "touch") return;
+          clearTimeout(hoverTimer);
+          hoverTimer = setTimeout(
+            function () {
+              setActive(i);
+            },
+            reduced ? 0 : o.hoverDelay,
+          );
+        });
+        el.addEventListener("pointerleave", function () {
+          clearTimeout(hoverTimer);
+        });
+        el.addEventListener("click", function (e) {
+          if (i !== active) {
+            e.preventDefault();
+            clearTimeout(hoverTimer);
+            setActive(i);
+          }
+        });
+        el.addEventListener("focus", function () {
+          if (el.matches && el.matches(":focus-visible")) setActive(i);
+        });
+        el.addEventListener("keydown", function (e) {
+          var next = -1;
+          var n = panels.length;
+          if (e.key === "ArrowRight" || e.key === "ArrowDown")
+            next = (i + 1) % n;
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp")
+            next = (i - 1 + n) % n;
+          if (next < 0) return;
+          e.preventDefault();
+          setActive(next);
+          panels[next].el.focus();
+        });
+
+        host.appendChild(el);
+        panels.push({
+          el: el,
+          media: media,
+          dim: dim,
+          index: index,
+          bar: bar,
+          copy: copy,
+          go: go,
+        });
+      });
+
+      applyOrientation();
+      measure();
+      layout(false);
+    }
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        measure();
+        layout(false);
+      }).observe(host);
+    }
+    // slide-up entrance plays each time the gallery scrolls into view
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            host.classList.toggle("ag-in", entry.isIntersecting);
+          });
+        },
+        { threshold: 0.2 },
+      ).observe(host);
+    } else {
+      host.classList.add("ag-in");
+    }
+    if (mq) {
+      var onQuery = function (e) {
+        vertical = e.matches;
+        applyOrientation();
+        measure();
+        layout(false);
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onQuery);
+      else if (mq.addListener) mq.addListener(onQuery);
+    }
+
+    return { setItems: setItems, setActive: setActive };
+  }
+
+  function initServicesAccordion() {
+    var host = document.getElementById("servicesAccordion");
+    var section = document.getElementById("services");
+    if (!host || !section) return;
+
+    var tabs = document.querySelectorAll(".catalog-tab");
+    var byCat = {};
+    document.querySelectorAll(".catalog-panel").forEach(function (panel) {
+      var list = [];
+      panel.querySelectorAll(".product-card").forEach(function (card) {
+        var img = card.querySelector(".product-image img");
+        var link = card.querySelector(".product-name a");
+        var price = card.querySelector(".product-price");
+        if (!img || !link) return;
+        list.push({
+          image: img.src,
+          alt: img.alt,
+          label: link.textContent.trim(),
+          sub: price ? price.textContent.trim() : "",
+          link: link.href,
+        });
+      });
+      if (list.length) byCat[panel.id] = list;
+    });
+    if (!Object.keys(byCat).length) return; // nothing to show: the normal product grids stay
+
+    section.classList.add("accordion-on");
+    var gallery = createAccordionGallery(host, { label: "Printing services" });
+
+    var viewAll = document.getElementById("servicesViewAll");
+    var viewAllCategory = {
+      offset: "Offset Printing",
+      digital: "Digital Printing",
+      riso: "RISO Printing",
+      other: "Other Services",
+    };
+    function setViewAll(cat) {
+      if (viewAll && viewAllCategory[cat])
+        viewAll.setAttribute("data-category", viewAllCategory[cat]);
+    }
+
+    var shown = null;
+    function sync() {
+      var tab = document.querySelector(".catalog-tab.active");
+      var cat = tab ? tab.getAttribute("data-target") : null;
+      if (!cat || !byCat[cat] || cat === shown) return;
+      shown = cat;
+      setViewAll(cat);
+      gallery.setItems(byCat[cat]);
+    }
+    sync();
+    if (!shown) {
+      var first = Object.keys(byCat)[0];
+      shown = first;
+      setViewAll(first);
+      gallery.setItems(byCat[first]);
+    }
+
+    // tab clicks, #offset / #riso links and the side menu all just switch the active tab
+    var observer = new MutationObserver(sync);
+    tabs.forEach(function (tab) {
+      observer.observe(tab, { attributes: true, attributeFilter: ["class"] });
+    });
+  }
+
+  // main.js registers its own DOMContentLoaded handler first, so the tab from the URL hash is already active
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initServicesAccordion);
+  } else {
+    initServicesAccordion();
+  }
+})();
+
+/* ---- All printing services: product cards (scroll-in + filter animation) ---- */
+(function () {
+  function init() {
+    var grid = document.querySelector(".all-services-section .products-grid");
+    if (!grid) return;
+
+    var reduced = !!(
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+
+    function allCards() {
+      return Array.prototype.slice.call(grid.querySelectorAll(".product-card"));
+    }
+
+    function shownCards() {
+      return allCards().filter(function (card) {
+        return card.style.display !== "none";
+      });
+    }
+
+    function columns() {
+      var t = window.getComputedStyle(grid).gridTemplateColumns;
+      return t && t !== "none" ? t.split(" ").length : 1;
+    }
+
+    // called by filterProducts() after the user filters or sorts
+    window.pcRefreshCards = function () {
+      if (reduced) return;
+      var shown = shownCards();
+      var cols = columns();
+      shown.forEach(function (card) {
+        card.classList.add("pc-in");
+        card.classList.remove("pc-refresh");
+      });
+      void grid.offsetWidth; // restart the animation
+      shown.forEach(function (card, i) {
+        card.style.setProperty("--pc-d", (i % cols) * 0.05 + "s");
+        card.classList.add("pc-refresh");
+      });
+    };
+
+    if (reduced || !("IntersectionObserver" in window)) {
+      allCards().forEach(function (card) {
+        card.classList.add("pc-in");
+      });
+      return;
+    }
+
+    grid.classList.add("pc-reveal");
+    var io = new IntersectionObserver(
+      function (entries) {
+        var shown = shownCards();
+        var cols = columns();
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var card = entry.target;
+          var i = shown.indexOf(card);
+          card.style.setProperty("--pc-d", (i < 0 ? 0 : i % cols) * 0.06 + "s");
+          card.classList.add("pc-in");
+          io.unobserve(card);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+    );
+    allCards().forEach(function (card) {
+      io.observe(card);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+// Welcome hero: 3D logo that tilts toward the pointer (shared by main.php and
+// sub-main.php). Bails out quietly on pages without the hero markup.
+(function () {
+  function init() {
+    var hero = document.getElementById("welcome");
+    var logo = document.getElementById("logo3d");
+    var scene = document.getElementById("logoScene");
+    if (!hero || !logo || !scene) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Resting pose is slanted; the pointer only nudges it around that pose.
+    var BASE_X = 8,
+      BASE_Y = -24;
+    var rx = BASE_X,
+      ry = BASE_Y;
+
+    function clamp(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+
+    var tx = 0,
+      ty = 0,
+      cx = 0,
+      cy = 0,
+      last = 0,
+      lastDraw = 0;
+    var running = false,
+      raf = 0;
+
+    // Don't react to the pointer until the flip-in has finished, then
+    // fade the pointer's influence in so the logo eases toward the
+    // cursor instead of snapping to it.
+    var ready = false,
+      influence = 0,
+      glintIn = 0; // 0 -> 1: the cursor glint's slow entrance
+    var enter = logo.querySelector(".logo3d__enter");
+
+    function arm() {
+      ready = true;
+    }
+    if (enter && getComputedStyle(enter).animationName !== "none") {
+      enter.addEventListener("animationend", function (e) {
+        if (e.target === enter) arm();
+      });
+      setTimeout(arm, 2200); // fallback if animationend never fires
+    } else {
+      arm();
+    }
+
+    // soft glint that follows the cursor across the logo
+    var shimWrap = scene.querySelector(".logo3d__shimmer");
+    var shim = shimWrap && shimWrap.querySelector("i");
+
+    function place() {
+      if (!shim) return;
+      // Entrance: the glint fades up while gliding in from the right edge (where
+      // the flip-in sweep leaves), instead of popping on mid-logo.
+      var k = glintIn * glintIn * (3 - 2 * glintIn); // smoothstep
+      var center = 50 + cx * 50 + (1 - k) * 60; // % across the logo
+      shim.style.transform =
+        "translateX(" + ((center - 25) * 2).toFixed(1) + "%) skewX(-12deg)";
+      shimWrap.style.opacity = k.toFixed(3);
+    }
+    if (shimWrap) place();
+
+    // phones / tablets: not controllable, only the idle drift moves the logo
+    var touchOnly = window.matchMedia("(hover: none)").matches;
+
+    function aim(e) {
+      var r = logo.getBoundingClientRect();
+      tx = clamp((e.clientX - (r.left + r.width / 2)) / (r.width * 1.2), -1, 1);
+      ty = clamp(
+        (e.clientY - (r.top + r.height / 2)) / (r.height * 1.2),
+        -1,
+        1,
+      );
+      last = performance.now();
+    }
+
+    hero.addEventListener("pointermove", function (e) {
+      if (!touchOnly && e.pointerType !== "touch") aim(e);
+    });
+    hero.addEventListener("pointerleave", function () {
+      last = 0;
+    });
+    function frame(t) {
+      if (!running) return;
+      if (!ready) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      var idle = t - last > 2500;
+      // idle drift is slow, so ~30fps is plenty
+      if (idle && t - lastDraw < 33) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      lastDraw = t;
+      if (idle) {
+        tx = Math.sin(t / 1700) * 0.25;
+        ty = Math.cos(t / 2300) * 0.2;
+      }
+      influence += (1 - influence) * 0.03;
+      if (glintIn < 1) {
+        glintIn += (1 - glintIn) * 0.025;
+        if (glintIn > 0.999) glintIn = 1;
+        place();
+      }
+      cx += (tx * influence - cx) * 0.06;
+      cy += (ty * influence - cy) * 0.06;
+      var nrx = BASE_X - cy * 8,
+        nry = BASE_Y + cx * 12;
+      if (Math.abs(nrx - rx) >= 0.02 || Math.abs(nry - ry) >= 0.02) {
+        rx = nrx;
+        ry = nry;
+        scene.style.transform =
+          "rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+        place();
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    function start() {
+      if (!running) {
+        running = true;
+        raf = requestAnimationFrame(frame);
+      }
+    }
+
+    function stop() {
+      running = false;
+      cancelAnimationFrame(raf);
+    }
+
+    // only animate while the hero is actually on screen
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        entries[0].isIntersecting ? start() : stop();
+      }).observe(hero);
+    } else {
+      start();
     }
   }
 
