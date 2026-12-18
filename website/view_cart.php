@@ -2746,9 +2746,8 @@ if ($total_selected_items > 0) $current_step = $can_checkout ? 3 : 2;
                     <p>&copy; <?php echo date('Y'); ?> Active Media Designs & Printing. All rights reserved.</p>
                 </div>
                 <div class="footer-links">
-                    <a href="">Privacy Policy</a>
-                    <a href="">Terms of Service</a>
-                    <a href="">Cookie Policy</a>
+                    <a href="../accounts/privacy.php">Privacy Policy</a>
+                    <a href="../accounts/terms.php">Terms of Service</a>
                 </div>
             </div>
         </div>

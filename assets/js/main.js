@@ -71,6 +71,55 @@
   );
 })();
 
+// Home > printing services branch: the chevron beside Home toggles it
+// (desktop and mobile). Phones also collapse it whenever the dock tucks away.
+function setNavSub(item, open) {
+  if (!item) return;
+  const toggle = item.querySelector(".side-nav-sub-toggle");
+  item.classList.toggle("sub-open", open);
+  if (toggle) {
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.setAttribute(
+      "aria-label",
+      open ? "Hide printing services" : "Show printing services",
+    );
+  }
+}
+
+// Other pages (about, contact, ...) carry the same nav without the toggle in
+// their markup, so build the row + chevron here when it is missing.
+document.querySelectorAll(".side-nav .has-sub").forEach(function (item) {
+  if (item.querySelector(".side-nav-sub-toggle")) return;
+  const link = item.querySelector(":scope > a");
+  const sub = item.querySelector(".side-nav-sub");
+  if (!link || !sub) return;
+  if (!sub.id) sub.id = "sideNavSub";
+  const row = document.createElement("div");
+  row.className = "side-nav-row";
+  link.before(row);
+  row.appendChild(link);
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "side-nav-sub-toggle";
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", sub.id);
+  btn.setAttribute("aria-label", "Show printing services");
+  btn.innerHTML =
+    '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" ' +
+    'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" ' +
+    'stroke-linejoin="round"/></svg>';
+  row.appendChild(btn);
+});
+
+document.querySelectorAll(".side-nav-sub-toggle").forEach(function (toggle) {
+  toggle.addEventListener("click", function (e) {
+    // Don't let the pill's own click handlers expand/collapse the dock
+    e.stopPropagation();
+    const item = toggle.closest(".has-sub");
+    setNavSub(item, !item.classList.contains("sub-open"));
+  });
+});
+
 // Mobile nav — on phones the dock is tucked into the left edge behind a
 // small arrow tab. Tap the tab to slide the dock out; it slides back on
 // scroll, an outside tap, a link tap, or Esc. (Tablet/desktop keep the
@@ -134,6 +183,10 @@
       }, 1000);
     }
     nav.classList.toggle("is-open", open);
+    if (!open)
+      nav.querySelectorAll(".has-sub.sub-open").forEach(function (item) {
+        setNavSub(item, false);
+      });
     tab.setAttribute("aria-expanded", open ? "true" : "false");
     tab.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     if (open) openedAtY = window.scrollY;

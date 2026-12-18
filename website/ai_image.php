@@ -167,8 +167,8 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
     <section class="ai-tool-section hide">
         <div class="container">
             <div class="section-header">
-                <span class="section-eyebrow"><span class="reg-mark"></span> 
-                Powered by 
+                <span class="section-eyebrow"><span class="reg-mark"></span>
+                    Powered by
                     <div class="gemini-logo">
                         <span class="gemini-sparkle"></span>
                         <span class="gemini-text">Gemini</span>
@@ -324,7 +324,7 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
                         <a href=""><i class="fab fa-linkedin-in"></i></a>
                     </div>
                 </div>
-                
+
                 <div class="footer-section">
                     <h3>Services</h3>
                     <ul>
@@ -334,7 +334,7 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
                         <li><a href="#other">Other Services</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-section">
                     <h3>Company</h3>
                     <ul>
@@ -344,7 +344,7 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
                         <li><a href="about.php">Testimonials</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-section">
                     <h3>Support</h3>
                     <ul>
@@ -354,7 +354,7 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
                         <li><a href="contact.php">Returns</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-section">
                     <h3>Contact Info</h3>
                     <ul class="contact-info">
@@ -364,15 +364,14 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
                     </ul>
                 </div>
             </div>
-            
+
             <div class="footer-bottom">
                 <div class="copyright">
                     <p>&copy; 2025 Active Media Designs & Printing. All rights reserved.</p>
                 </div>
                 <div class="footer-links">
-                    <a href="">Privacy Policy</a>
-                    <a href="">Terms of Service</a>
-                    <a href="">Cookie Policy</a>
+                    <a href="../accounts/privacy.php">Privacy Policy</a>
+                    <a href="../accounts/terms.php">Terms of Service</a>
                 </div>
             </div>
         </div>

@@ -7,7 +7,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+  session_start();
 }
 
 
@@ -518,16 +518,16 @@ $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
             <span class="auth-backlink"><i class="fas fa-arrow-left"></i> Back to login</span>
           </div>
           <div class="auth-brand__content">
-          <div class="auth-brand__mark">
-            <img src="../assets/images/plainlogo.png" alt="">
-          </div>
-          <h1>Create your <br> account.</h1>
-          <p>Register as a personal customer or a company to start placing job orders, track deliveries and manage everything in one place.</p>
-          <div class="auth-brand__tags">
-            <span>Fast setup</span>
-            <span>Secure</span>
-            <span>Free</span>
-          </div>
+            <div class="auth-brand__mark">
+              <img src="../assets/images/plainlogo.png" alt="">
+            </div>
+            <h1>Create your <br> account.</h1>
+            <p>Register as a personal customer or a company to start placing job orders, track deliveries and manage everything in one place.</p>
+            <div class="auth-brand__tags">
+              <span>Fast setup</span>
+              <span>Secure</span>
+              <span>Free</span>
+            </div>
           </div>
         </a>
 
@@ -586,386 +586,386 @@ $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
               </div>
             <?php endif; ?>
 
-          <form method="post" id="wizardForm" onsubmit="return validateFinalForm()">
-            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+            <form method="post" id="wizardForm" onsubmit="return validateFinalForm()">
+              <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 
-            <!-- STEP 1: Welcome Screen -->
-            <div class="step active" id="step1">
-              <div class="welcome-message">
-                <h2>Create Your Account</h2>
-                <p>Welcome to Active Media Designs and Printing! Let's get you started with your customer account.</p>
+              <!-- STEP 1: Welcome Screen -->
+              <div class="step active" id="step1">
+                <div class="welcome-message">
+                  <h2>Create Your Account</h2>
+                  <p>Welcome to Active Media Designs and Printing! Let's get you started with your customer account.</p>
+                </div>
+
+                <button type="button" class="start-button" onclick="startRegistration()">
+                  <i class="fas fa-arrow-right"></i> Get Started
+                </button>
+
+                <div class="alternative-option">
+                  <p>Registering for a business? <a href="javascript:void(0)" onclick="startAsCompany()">Click here to register as a company</a></p>
+                </div>
+
+                <input type="hidden" name="customer_type" id="customer_type" required value="personal">
               </div>
 
-              <button type="button" class="start-button" onclick="startRegistration()">
-                <i class="fas fa-arrow-right"></i> Get Started
-              </button>
-
-              <div class="alternative-option">
-                <p>Registering for a business? <a href="javascript:void(0)" onclick="startAsCompany()">Click here to register as a company</a></p>
-              </div>
-
-              <input type="hidden" name="customer_type" id="customer_type" required value="personal">
-            </div>
-
-            <!-- STEP 2: Customer Info -->
-            <div class="step" id="step2">
-              <div class="wizard-progress">
-                <div class="dot done">1</div>
-                <div class="bar done"></div>
-                <div class="dot">2</div>
-                <div class="bar"></div>
-                <div class="dot">3</div>
-                <div class="bar"></div>
-                <div class="dot">4</div>
-              </div>
-
-              <div class="step-title">FILL UP YOUR INFORMATION</div>
-
-              <!-- Account Type Badge and Switcher -->
-              <div class="wizard-toprow">
-                <span class="account-type-badge <?php echo ($customer_type ?: 'personal') === 'personal' ? '' : 'company'; ?>" id="accountTypeBadge">
-                  <?php echo ($customer_type ?: 'personal') === 'personal' ? 'Personal Account' : 'Company Account'; ?>
-                </span>
-                <a href="javascript:void(0)" class="switch-account-type" onclick="switchAccountType()" id="switchAccountLink">
-                  <?php echo ($customer_type ?: 'personal') === 'personal' ? 'Signing up as a company?' : 'Switch to Personal Account'; ?>
-                </a>
-              </div>
-
-              <div id="personal_fields" style="<?php echo ($customer_type ?: 'personal') === 'personal' ? 'display:block;' : 'display:none;'; ?>">
-                <div class="form-row">
-                <div class="form-group">
-                  <label class="required">First Name</label>
-                  <input type="text" name="first_name" placeholder="Enter your first name"
-                    value="<?php echo htmlspecialchars($first_name); ?>"
-                    class="<?php echo empty($first_name) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
-                    autocomplete="given-name"
-                    oninput="validateField(this, 'first_name')">
-                  <div class="error-text" id="error_first_name" style="display:none;"></div>
+              <!-- STEP 2: Customer Info -->
+              <div class="step" id="step2">
+                <div class="wizard-progress">
+                  <div class="dot done">1</div>
+                  <div class="bar done"></div>
+                  <div class="dot">2</div>
+                  <div class="bar"></div>
+                  <div class="dot">3</div>
+                  <div class="bar"></div>
+                  <div class="dot">4</div>
                 </div>
 
-                <div class="form-group">
-                  <label class="optional">Middle Name</label>
-                  <input type="text" name="middle_name" placeholder="Enter your middle name (optional)"
-                    value="<?php echo htmlspecialchars($middle_name); ?>"
-                    autocomplete="additional-name"
-                    oninput="validateField(this, 'middle_name')">
-                </div>
+                <div class="step-title">FILL UP YOUR INFORMATION</div>
+
+                <!-- Account Type Badge and Switcher -->
+                <div class="wizard-toprow">
+                  <span class="account-type-badge <?php echo ($customer_type ?: 'personal') === 'personal' ? '' : 'company'; ?>" id="accountTypeBadge">
+                    <?php echo ($customer_type ?: 'personal') === 'personal' ? 'Personal Account' : 'Company Account'; ?>
+                  </span>
+                  <a href="javascript:void(0)" class="switch-account-type" onclick="switchAccountType()" id="switchAccountLink">
+                    <?php echo ($customer_type ?: 'personal') === 'personal' ? 'Signing up as a company?' : 'Switch to Personal Account'; ?>
+                  </a>
                 </div>
 
-                <div class="form-row">
-                <div class="form-group">
-                  <label class="required">Last Name</label>
-                  <input type="text" name="last_name" placeholder="Enter your last name"
-                    value="<?php echo htmlspecialchars($last_name); ?>"
-                    class="<?php echo empty($last_name) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
-                    autocomplete="family-name"
-                    oninput="validateField(this, 'last_name')">
-                  <div class="error-text" id="error_last_name" style="display:none;"></div>
+                <div id="personal_fields" style="<?php echo ($customer_type ?: 'personal') === 'personal' ? 'display:block;' : 'display:none;'; ?>">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="required">First Name</label>
+                      <input type="text" name="first_name" placeholder="Enter your first name"
+                        value="<?php echo htmlspecialchars($first_name); ?>"
+                        class="<?php echo empty($first_name) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
+                        autocomplete="given-name"
+                        oninput="validateField(this, 'first_name')">
+                      <div class="error-text" id="error_first_name" style="display:none;"></div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="optional">Middle Name</label>
+                      <input type="text" name="middle_name" placeholder="Enter your middle name (optional)"
+                        value="<?php echo htmlspecialchars($middle_name); ?>"
+                        autocomplete="additional-name"
+                        oninput="validateField(this, 'middle_name')">
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="required">Last Name</label>
+                      <input type="text" name="last_name" placeholder="Enter your last name"
+                        value="<?php echo htmlspecialchars($last_name); ?>"
+                        class="<?php echo empty($last_name) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
+                        autocomplete="family-name"
+                        oninput="validateField(this, 'last_name')">
+                      <div class="error-text" id="error_last_name" style="display:none;"></div>
+                    </div>
+
+                    <div class="form-group">
+                      <label>Gender (Optional)</label>
+                      <select name="gender" autocomplete="sex">
+                        <option value="">Select Gender</option>
+                        <option value="Male" <?php echo $gender === 'Male' ? 'selected' : ''; ?>>Male</option>
+                        <option value="Female" <?php echo $gender === 'Female' ? 'selected' : ''; ?>>Female</option>
+                        <option value="Other" <?php echo $gender === 'Other' ? 'selected' : ''; ?>>Other</option>
+                        <option value="Prefer not to say" <?php echo $gender === 'Prefer not to say' ? 'selected' : ''; ?>>Prefer not to say</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Birth Date (Optional)</label>
+                      <input type="date" name="birthdate" id="birthdate"
+                        value="<?php echo htmlspecialchars($birthdate); ?>"
+                        onchange="calculateAgeFromDate(); validateField(this, 'birthdate')"
+                        max="<?php echo date('Y-m-d'); ?>">
+                      <div id="ageDisplay" class="age-display"></div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="required">Contact Number</label>
+                      <input type="tel" name="personal_contact" placeholder="09XXXXXXXXX or landline"
+                        value="<?php echo htmlspecialchars($personal_contact); ?>"
+                        class="<?php echo empty($personal_contact) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
+                        autocomplete="tel"
+                        oninput="formatPhoneNumber(this); validateField(this, 'personal_contact')">
+                      <div class="field-hint">Format: 09XXXXXXXXX or 02XXXXXXXX</div>
+                      <div class="error-text" id="error_personal_contact" style="display:none;"></div>
+                    </div>
+                  </div>
                 </div>
 
-                <div class="form-group">
-                  <label>Gender (Optional)</label>
-                  <select name="gender" autocomplete="sex">
-                    <option value="">Select Gender</option>
-                    <option value="Male" <?php echo $gender === 'Male' ? 'selected' : ''; ?>>Male</option>
-                    <option value="Female" <?php echo $gender === 'Female' ? 'selected' : ''; ?>>Female</option>
-                    <option value="Other" <?php echo $gender === 'Other' ? 'selected' : ''; ?>>Other</option>
-                    <option value="Prefer not to say" <?php echo $gender === 'Prefer not to say' ? 'selected' : ''; ?>>Prefer not to say</option>
-                  </select>
-                </div>
+                <div id="company_fields" style="<?php echo ($customer_type ?: 'personal') === 'company' ? 'display:block;' : 'display:none;'; ?>">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="required">Company Name</label>
+                      <input type="text" name="company_name" placeholder="Enter company name"
+                        value="<?php echo htmlspecialchars($company_name); ?>"
+                        class="<?php echo empty($company_name) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
+                        autocomplete="organization"
+                        oninput="validateField(this, 'company_name')">
+                      <div class="error-text" id="error_company_name" style="display:none;"></div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="optional">Taxpayer Name / TIN</label>
+                      <input type="text" name="taxpayer_name" placeholder="Tax ID (optional)"
+                        value="<?php echo htmlspecialchars($taxpayer_name); ?>"
+                        oninput="validateField(this, 'taxpayer_name')">
+                      <div class="field-hint">9-12 digits, if available</div>
+                      <div class="error-text" id="error_taxpayer_name" style="display:none;"></div>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="required">Contact Person</label>
+                      <input type="text" name="contact_person" placeholder="Full name of contact person"
+                        value="<?php echo htmlspecialchars($contact_person); ?>"
+                        class="<?php echo empty($contact_person) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
+                        autocomplete="name"
+                        oninput="validateField(this, 'contact_person')">
+                      <div class="error-text" id="error_contact_person" style="display:none;"></div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="required">Contact Number</label>
+                      <input type="tel" name="company_contact" placeholder="09XXXXXXXXX or landline"
+                        value="<?php echo htmlspecialchars($company_contact); ?>"
+                        class="<?php echo empty($company_contact) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
+                        autocomplete="tel"
+                        oninput="formatPhoneNumber(this); validateField(this, 'company_contact')">
+                      <div class="field-hint">Format: 09XXXXXXXXX or 02XXXXXXXX</div>
+                      <div class="error-text" id="error_company_contact" style="display:none;"></div>
+                    </div>
+                  </div>
                 </div>
 
-                <div class="form-row">
-                <div class="form-group">
-                  <label>Birth Date (Optional)</label>
-                  <input type="date" name="birthdate" id="birthdate"
-                    value="<?php echo htmlspecialchars($birthdate); ?>"
-                    onchange="calculateAgeFromDate(); validateField(this, 'birthdate')"
-                    max="<?php echo date('Y-m-d'); ?>">
-                  <div id="ageDisplay" class="age-display"></div>
-                </div>
-
-                <div class="form-group">
-                  <label class="required">Contact Number</label>
-                  <input type="tel" name="personal_contact" placeholder="09XXXXXXXXX or landline"
-                    value="<?php echo htmlspecialchars($personal_contact); ?>"
-                    class="<?php echo empty($personal_contact) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
-                    autocomplete="tel"
-                    oninput="formatPhoneNumber(this); validateField(this, 'personal_contact')">
-                  <div class="field-hint">Format: 09XXXXXXXXX or 02XXXXXXXX</div>
-                  <div class="error-text" id="error_personal_contact" style="display:none;"></div>
-                </div>
-                </div>
-              </div>
-
-              <div id="company_fields" style="<?php echo ($customer_type ?: 'personal') === 'company' ? 'display:block;' : 'display:none;'; ?>">
-                <div class="form-row">
-                <div class="form-group">
-                  <label class="required">Company Name</label>
-                  <input type="text" name="company_name" placeholder="Enter company name"
-                    value="<?php echo htmlspecialchars($company_name); ?>"
-                    class="<?php echo empty($company_name) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
-                    autocomplete="organization"
-                    oninput="validateField(this, 'company_name')">
-                  <div class="error-text" id="error_company_name" style="display:none;"></div>
-                </div>
-
-                <div class="form-group">
-                  <label class="optional">Taxpayer Name / TIN</label>
-                  <input type="text" name="taxpayer_name" placeholder="Tax ID (optional)"
-                    value="<?php echo htmlspecialchars($taxpayer_name); ?>"
-                    oninput="validateField(this, 'taxpayer_name')">
-                  <div class="field-hint">9-12 digits, if available</div>
-                  <div class="error-text" id="error_taxpayer_name" style="display:none;"></div>
-                </div>
-                </div>
-
-                <div class="form-row">
-                <div class="form-group">
-                  <label class="required">Contact Person</label>
-                  <input type="text" name="contact_person" placeholder="Full name of contact person"
-                    value="<?php echo htmlspecialchars($contact_person); ?>"
-                    class="<?php echo empty($contact_person) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
-                    autocomplete="name"
-                    oninput="validateField(this, 'contact_person')">
-                  <div class="error-text" id="error_contact_person" style="display:none;"></div>
-                </div>
-
-                <div class="form-group">
-                  <label class="required">Contact Number</label>
-                  <input type="tel" name="company_contact" placeholder="09XXXXXXXXX or landline"
-                    value="<?php echo htmlspecialchars($company_contact); ?>"
-                    class="<?php echo empty($company_contact) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
-                    autocomplete="tel"
-                    oninput="formatPhoneNumber(this); validateField(this, 'company_contact')">
-                  <div class="field-hint">Format: 09XXXXXXXXX or 02XXXXXXXX</div>
-                  <div class="error-text" id="error_company_contact" style="display:none;"></div>
-                </div>
-                </div>
-              </div>
-
-              <div class="step-actions">
-                <button type="button" class="btn btn-secondary" onclick="goBackToWelcome()">Back</button>
-                <button type="button" class="btn btn-primary" onclick="validateStep2()">Next</button>
-              </div>
-            </div>
-
-            <!-- STEP 3: Address -->
-            <div class="step" id="step3">
-              <div class="wizard-progress">
-                <div class="dot done">1</div>
-                <div class="bar done"></div>
-                <div class="dot done">2</div>
-                <div class="bar done"></div>
-                <div class="dot">3</div>
-                <div class="bar"></div>
-                <div class="dot">4</div>
-              </div>
-
-              <div class="step-title">FILL UP ADDRESS</div>
-
-              <div class="wizard-toprow">
-                <span class="account-type-badge <?php echo ($customer_type ?: 'personal') === 'personal' ? '' : 'company'; ?>" id="accountTypeBadgeStep3">
-                  <?php echo ($customer_type ?: 'personal') === 'personal' ? 'Personal Account' : 'Company Account'; ?>
-                </span>
-              </div>
-
-              <div id="personal_address" style="<?php echo ($customer_type ?: 'personal') === 'personal' ? 'display:block;' : 'display:none;'; ?>">
-                <div class="form-group">
-                  <label class="optional">Address Line 1</label>
-                  <input type="text" name="address_line1" placeholder="House no., Street, Subdivision"
-                    value="<?php echo htmlspecialchars($address_line1); ?>"
-                    autocomplete="address-line1"
-                    oninput="validateField(this, 'address_line1')">
-                </div>
-
-                <div class="form-row">
-                <div class="form-group">
-                  <label class="optional">City</label>
-                  <input type="text" name="p_city" placeholder="City"
-                    value="<?php echo htmlspecialchars($p_city); ?>"
-                    autocomplete="address-level2"
-                    oninput="validateField(this, 'p_city')">
-                </div>
-
-                <div class="form-group">
-                  <label class="optional">Province</label>
-                  <input type="text" name="p_province" placeholder="Province"
-                    value="<?php echo htmlspecialchars($p_province); ?>"
-                    autocomplete="address-level1"
-                    oninput="validateField(this, 'p_province')">
-                </div>
-                </div>
-
-                <div class="form-group">
-                  <label class="optional">ZIP Code</label>
-                  <input type="text" name="p_zip" placeholder="0000"
-                    value="<?php echo htmlspecialchars($p_zip); ?>"
-                    autocomplete="postal-code"
-                    oninput="formatZipCode(this); validateField(this, 'p_zip')">
-                  <div class="field-hint">4-digit Philippine ZIP code</div>
-                  <div class="error-text" id="error_p_zip" style="display:none;"></div>
+                <div class="step-actions">
+                  <button type="button" class="btn btn-secondary" onclick="goBackToWelcome()">Back</button>
+                  <button type="button" class="btn btn-primary" onclick="validateStep2()">Next</button>
                 </div>
               </div>
 
-              <div id="company_address" style="<?php echo ($customer_type ?: 'personal') === 'company' ? 'display:block;' : 'display:none;'; ?>">
-                <div class="form-row">
-                <div class="form-group">
-                  <label class="optional">Province</label>
-                  <input type="text" name="c_province" placeholder="Province"
-                    value="<?php echo htmlspecialchars($c_province); ?>"
-                    autocomplete="address-level1"
-                    oninput="validateField(this, 'c_province')">
+              <!-- STEP 3: Address -->
+              <div class="step" id="step3">
+                <div class="wizard-progress">
+                  <div class="dot done">1</div>
+                  <div class="bar done"></div>
+                  <div class="dot done">2</div>
+                  <div class="bar done"></div>
+                  <div class="dot">3</div>
+                  <div class="bar"></div>
+                  <div class="dot">4</div>
                 </div>
 
-                <div class="form-group">
-                  <label class="optional">City</label>
-                  <input type="text" name="c_city" placeholder="City"
-                    value="<?php echo htmlspecialchars($c_city); ?>"
-                    autocomplete="address-level2"
-                    oninput="validateField(this, 'c_city')">
-                </div>
+                <div class="step-title">FILL UP ADDRESS</div>
+
+                <div class="wizard-toprow">
+                  <span class="account-type-badge <?php echo ($customer_type ?: 'personal') === 'personal' ? '' : 'company'; ?>" id="accountTypeBadgeStep3">
+                    <?php echo ($customer_type ?: 'personal') === 'personal' ? 'Personal Account' : 'Company Account'; ?>
+                  </span>
                 </div>
 
-                <div class="form-row">
-                <div class="form-group">
-                  <label class="optional">Barangay</label>
-                  <input type="text" name="c_barangay" placeholder="Barangay"
-                    value="<?php echo htmlspecialchars($c_barangay); ?>"
-                    oninput="validateField(this, 'c_barangay')">
+                <div id="personal_address" style="<?php echo ($customer_type ?: 'personal') === 'personal' ? 'display:block;' : 'display:none;'; ?>">
+                  <div class="form-group">
+                    <label class="optional">Address Line 1</label>
+                    <input type="text" name="address_line1" placeholder="House no., Street, Subdivision"
+                      value="<?php echo htmlspecialchars($address_line1); ?>"
+                      autocomplete="address-line1"
+                      oninput="validateField(this, 'address_line1')">
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="optional">City</label>
+                      <input type="text" name="p_city" placeholder="City"
+                        value="<?php echo htmlspecialchars($p_city); ?>"
+                        autocomplete="address-level2"
+                        oninput="validateField(this, 'p_city')">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="optional">Province</label>
+                      <input type="text" name="p_province" placeholder="Province"
+                        value="<?php echo htmlspecialchars($p_province); ?>"
+                        autocomplete="address-level1"
+                        oninput="validateField(this, 'p_province')">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="optional">ZIP Code</label>
+                    <input type="text" name="p_zip" placeholder="0000"
+                      value="<?php echo htmlspecialchars($p_zip); ?>"
+                      autocomplete="postal-code"
+                      oninput="formatZipCode(this); validateField(this, 'p_zip')">
+                    <div class="field-hint">4-digit Philippine ZIP code</div>
+                    <div class="error-text" id="error_p_zip" style="display:none;"></div>
+                  </div>
                 </div>
 
-                <div class="form-group">
-                  <label class="optional">Subdivision or Street</label>
-                  <input type="text" name="c_street" placeholder="Subdivision or Street"
-                    value="<?php echo htmlspecialchars($c_street); ?>"
-                    autocomplete="address-line1"
-                    oninput="validateField(this, 'c_street')">
-                </div>
+                <div id="company_address" style="<?php echo ($customer_type ?: 'personal') === 'company' ? 'display:block;' : 'display:none;'; ?>">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="optional">Province</label>
+                      <input type="text" name="c_province" placeholder="Province"
+                        value="<?php echo htmlspecialchars($c_province); ?>"
+                        autocomplete="address-level1"
+                        oninput="validateField(this, 'c_province')">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="optional">City</label>
+                      <input type="text" name="c_city" placeholder="City"
+                        value="<?php echo htmlspecialchars($c_city); ?>"
+                        autocomplete="address-level2"
+                        oninput="validateField(this, 'c_city')">
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="optional">Barangay</label>
+                      <input type="text" name="c_barangay" placeholder="Barangay"
+                        value="<?php echo htmlspecialchars($c_barangay); ?>"
+                        oninput="validateField(this, 'c_barangay')">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="optional">Subdivision or Street</label>
+                      <input type="text" name="c_street" placeholder="Subdivision or Street"
+                        value="<?php echo htmlspecialchars($c_street); ?>"
+                        autocomplete="address-line1"
+                        oninput="validateField(this, 'c_street')">
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="optional">Building or Block</label>
+                      <input type="text" name="c_building" placeholder="Building or Block no."
+                        value="<?php echo htmlspecialchars($c_building); ?>"
+                        oninput="validateField(this, 'c_building')">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="optional">Lot / Room No.</label>
+                      <input type="text" name="c_lotroom" placeholder="Lot or Room no."
+                        value="<?php echo htmlspecialchars($c_lotroom); ?>"
+                        oninput="validateField(this, 'c_lotroom')">
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="optional">ZIP Code</label>
+                    <input type="text" name="c_zip" placeholder="0000"
+                      value="<?php echo htmlspecialchars($c_zip); ?>"
+                      autocomplete="postal-code"
+                      oninput="formatZipCode(this); validateField(this, 'c_zip')">
+                    <div class="field-hint">4-digit Philippine ZIP code</div>
+                    <div class="error-text" id="error_c_zip" style="display:none;"></div>
+                  </div>
                 </div>
 
-                <div class="form-row">
-                <div class="form-group">
-                  <label class="optional">Building or Block</label>
-                  <input type="text" name="c_building" placeholder="Building or Block no."
-                    value="<?php echo htmlspecialchars($c_building); ?>"
-                    oninput="validateField(this, 'c_building')">
-                </div>
-
-                <div class="form-group">
-                  <label class="optional">Lot / Room No.</label>
-                  <input type="text" name="c_lotroom" placeholder="Lot or Room no."
-                    value="<?php echo htmlspecialchars($c_lotroom); ?>"
-                    oninput="validateField(this, 'c_lotroom')">
-                </div>
-                </div>
-
-                <div class="form-group">
-                  <label class="optional">ZIP Code</label>
-                  <input type="text" name="c_zip" placeholder="0000"
-                    value="<?php echo htmlspecialchars($c_zip); ?>"
-                    autocomplete="postal-code"
-                    oninput="formatZipCode(this); validateField(this, 'c_zip')">
-                  <div class="field-hint">4-digit Philippine ZIP code</div>
-                  <div class="error-text" id="error_c_zip" style="display:none;"></div>
+                <div class="step-actions">
+                  <button type="button" class="btn btn-secondary" onclick="prevStep(3)">Back</button>
+                  <button type="button" class="btn btn-primary" onclick="validateStep3()">Next</button>
                 </div>
               </div>
 
-              <div class="step-actions">
-                <button type="button" class="btn btn-secondary" onclick="prevStep(3)">Back</button>
-                <button type="button" class="btn btn-primary" onclick="validateStep3()">Next</button>
-              </div>
-            </div>
+              <!-- STEP 4: Account Login -->
+              <div class="step" id="step4">
+                <div class="wizard-progress">
+                  <div class="dot done">1</div>
+                  <div class="bar done"></div>
+                  <div class="dot done">2</div>
+                  <div class="bar done"></div>
+                  <div class="dot done">3</div>
+                  <div class="bar done"></div>
+                  <div class="dot done">4</div>
+                </div>
 
-            <!-- STEP 4: Account Login -->
-            <div class="step" id="step4">
-              <div class="wizard-progress">
-                <div class="dot done">1</div>
-                <div class="bar done"></div>
-                <div class="dot done">2</div>
-                <div class="bar done"></div>
-                <div class="dot done">3</div>
-                <div class="bar done"></div>
-                <div class="dot done">4</div>
-              </div>
+                <div class="step-title">LOGIN CREDENTIALS</div>
 
-              <div class="step-title">LOGIN CREDENTIALS</div>
+                <div class="wizard-toprow">
+                  <span class="account-type-badge <?php echo ($customer_type ?: 'personal') === 'personal' ? '' : 'company'; ?>">
+                    <?php echo ($customer_type ?: 'personal') === 'personal' ? 'Personal Account' : 'Company Account'; ?>
+                  </span>
+                </div>
 
-              <div class="wizard-toprow">
-                <span class="account-type-badge <?php echo ($customer_type ?: 'personal') === 'personal' ? '' : 'company'; ?>">
-                  <?php echo ($customer_type ?: 'personal') === 'personal' ? 'Personal Account' : 'Company Account'; ?>
-                </span>
-              </div>
-
-              <div class="form-group">
-                <label class="required">Email Address</label>
-                <input type="email" name="username" placeholder="your.email@example.com"
-                  value="<?php echo htmlspecialchars($username); ?>"
-                  class="<?php echo empty($username) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
-                  required
-                  autocomplete="email"
-                  oninput="validateEmail(this)">
-                <div class="error-text" id="error_username" style="display:none;"></div>
-              </div>
-
-              <div class="form-group">
-                <label class="required">Password</label>
-                <div class="password-container">
-                  <input type="password" name="password" placeholder="Create a strong password"
-                    id="pwd1"
-                    class="<?php echo (empty($password) || (isset($_POST['password']) && strlen($password) < 8)) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
+                <div class="form-group">
+                  <label class="required">Email Address</label>
+                  <input type="email" name="username" placeholder="your.email@example.com"
+                    value="<?php echo htmlspecialchars($username); ?>"
+                    class="<?php echo empty($username) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
                     required
-                    autocomplete="new-password"
-                    oninput="checkPasswordStrength(this.value); validatePassword(this)">
-                  <i class="fas fa-eye password-toggle" onclick="togglePassword('pwd1', this)"></i>
+                    autocomplete="email"
+                    oninput="validateEmail(this)">
+                  <div class="error-text" id="error_username" style="display:none;"></div>
                 </div>
-                <div class="password-strength" id="passwordStrength"></div>
-                <div class="password-requirements" id="passwordRequirements">
-                  <div class="requirement invalid" id="req_length"><i class="fas fa-times"></i> At least 8 characters</div>
-                  <div class="requirement invalid" id="req_upper"><i class="fas fa-times"></i> At least one uppercase letter</div>
-                  <div class="requirement invalid" id="req_lower"><i class="fas fa-times"></i> At least one lowercase letter</div>
-                  <div class="requirement invalid" id="req_number"><i class="fas fa-times"></i> At least one number</div>
+
+                <div class="form-group">
+                  <label class="required">Password</label>
+                  <div class="password-container">
+                    <input type="password" name="password" placeholder="Create a strong password"
+                      id="pwd1"
+                      class="<?php echo (empty($password) || (isset($_POST['password']) && strlen($password) < 8)) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
+                      required
+                      autocomplete="new-password"
+                      oninput="checkPasswordStrength(this.value); validatePassword(this)">
+                    <i class="fas fa-eye password-toggle" onclick="togglePassword('pwd1', this)"></i>
+                  </div>
+                  <div class="password-strength" id="passwordStrength"></div>
+                  <div class="password-requirements" id="passwordRequirements">
+                    <div class="requirement invalid" id="req_length"><i class="fas fa-times"></i> At least 8 characters</div>
+                    <div class="requirement invalid" id="req_upper"><i class="fas fa-times"></i> At least one uppercase letter</div>
+                    <div class="requirement invalid" id="req_lower"><i class="fas fa-times"></i> At least one lowercase letter</div>
+                    <div class="requirement invalid" id="req_number"><i class="fas fa-times"></i> At least one number</div>
+                  </div>
+                  <div class="error-text" id="error_password" style="display:none;"></div>
                 </div>
-                <div class="error-text" id="error_password" style="display:none;"></div>
-              </div>
 
-              <div class="form-group">
-                <label class="required">Confirm Password</label>
-                <div class="password-container">
-                  <input type="password" name="confirm_password" placeholder="Re-enter your password"
-                    id="pwd2"
-                    class="<?php echo (empty($confirm_password) || (isset($_POST['confirm_password']) && $password !== $confirm_password)) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
-                    required
-                    autocomplete="new-password"
-                    oninput="checkPasswordMatch()">
-                  <i class="fas fa-eye password-toggle" onclick="togglePassword('pwd2', this)"></i>
+                <div class="form-group">
+                  <label class="required">Confirm Password</label>
+                  <div class="password-container">
+                    <input type="password" name="confirm_password" placeholder="Re-enter your password"
+                      id="pwd2"
+                      class="<?php echo (empty($confirm_password) || (isset($_POST['confirm_password']) && $password !== $confirm_password)) && isset($_POST['customer_type']) ? 'error-field' : ''; ?>"
+                      required
+                      autocomplete="new-password"
+                      oninput="checkPasswordMatch()">
+                    <i class="fas fa-eye password-toggle" onclick="togglePassword('pwd2', this)"></i>
+                  </div>
+                  <div class="error-text" id="error_confirm_password" style="display:none;"></div>
+                  <div class="success-text" id="success_password_match" style="display:none;"><i class="fas fa-check"></i> Passwords match</div>
                 </div>
-                <div class="error-text" id="error_confirm_password" style="display:none;"></div>
-                <div class="success-text" id="success_password_match" style="display:none;"><i class="fas fa-check"></i> Passwords match</div>
-              </div>
 
-              <div class="terms-checkbox">
-                <input type="checkbox" name="agree_terms" id="agree_terms" value="1"
-                  <?php echo ($agree_terms == 1) ? 'checked' : ''; ?>
-                  onchange="validateTerms()">
-                <label for="agree_terms">
-                  I agree to the <a href="terms.php" target="_blank">Terms &amp; Conditions</a> and
-                  <a href="privacy.php" target="_blank">Privacy Policy</a>
-                </label>
-              </div>
-              <div class="error-text" id="error_agree_terms" style="display:none;"></div>
+                <div class="terms-checkbox">
+                  <input type="checkbox" name="agree_terms" id="agree_terms" value="1"
+                    <?php echo ($agree_terms == 1) ? 'checked' : ''; ?>
+                    onchange="validateTerms()">
+                  <label for="agree_terms">
+                    I agree to the <a href="terms.php">Terms &amp; Conditions</a> and
+                    <a href="privacy.php">Privacy Policy</a>
+                  </label>
+                </div>
+                <div class="error-text" id="error_agree_terms" style="display:none;"></div>
 
-              <button type="submit" class="btn btn-primary auth-btn" id="submitBtn">
-                <span class="btn-label"><i class="fas fa-user-plus"></i> Create Account</span>
-                <span class="btn-spinner"><i class="fas fa-circle-notch fa-spin"></i> Creating account...</span>
-              </button>
-              <div class="step-actions">
-                <button type="button" class="btn btn-secondary" onclick="prevStep(4)">Back</button>
+                <button type="submit" class="btn btn-primary auth-btn" id="submitBtn">
+                  <span class="btn-label"><i class="fas fa-user-plus"></i> Create Account</span>
+                  <span class="btn-spinner"><i class="fas fa-circle-notch fa-spin"></i> Creating account...</span>
+                </button>
+                <div class="step-actions">
+                  <button type="button" class="btn btn-secondary" onclick="prevStep(4)">Back</button>
+                </div>
               </div>
-            </div>
-          </form>
+            </form>
 
-          <p class="auth-footer-note">Already have an account? <a href="login.php">Log in</a></p>
+            <p class="auth-footer-note">Already have an account? <a href="login.php">Log in</a></p>
 
           <?php endif; ?>
         </div>

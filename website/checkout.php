@@ -94,17 +94,17 @@ $checkout_items = [];
 $subtotal = 0;
 while ($row = $result->fetch_assoc()) {
     // Use admin price if available, otherwise use unit price
-    $actual_price = $row['price_updated_by_admin'] && $row['quoted_price'] > 0 
-        ? $row['quoted_price'] 
+    $actual_price = $row['price_updated_by_admin'] && $row['quoted_price'] > 0
+        ? $row['quoted_price']
         : $row['unit_price'];
-    
+
     $item_total = $actual_price * $row['quantity'];
     $subtotal += $item_total;
-    
+
     // Add the actual price to the row for display
     $row['actual_price'] = $actual_price;
     $row['has_admin_price'] = $row['price_updated_by_admin'] && $row['quoted_price'] > 0;
-    
+
     $checkout_items[] = $row;
 }
 
@@ -534,6 +534,7 @@ $has_items = !empty($checkout_items);
         }
 
         @media (max-width: 560px) {
+
             /* QR on top, big enough to scan or screenshot */
             .co-payto {
                 flex-direction: column;
@@ -837,7 +838,6 @@ $has_items = !empty($checkout_items);
                                             $uploadedFile = $designArray['uploaded_file'] ?? '';
                                             $frontUploadedFile = $designArray['front_uploaded_file'] ?? '';
                                             $backUploadedFile = $designArray['back_uploaded_file'] ?? '';
-
                                         } else {
                                             // Try to fix JSON if it's malformed
                                             if (preg_match('/\{.*\}/', $designData)) {
@@ -1126,7 +1126,7 @@ $has_items = !empty($checkout_items);
 
                     <div class="co-pay__foot">
                         <div class="co-foot-total"><span id="footLabel">Total</span><strong id="footAmount">₱<?php echo number_format($total, 2); ?></strong></div>
-                        <button type="submit" form="checkoutForm" class="btn btn-primary co-submit" id="confirm-order-btn"<?php echo $has_items ? '' : ' disabled'; ?>>
+                        <button type="submit" form="checkoutForm" class="btn btn-primary co-submit" id="confirm-order-btn" <?php echo $has_items ? '' : ' disabled'; ?>>
                             <i class="fas fa-check"></i> Confirm order
                         </button>
                     </div>
@@ -1196,9 +1196,8 @@ $has_items = !empty($checkout_items);
                     <p>&copy; 2025 Active Media Designs & Printing. All rights reserved.</p>
                 </div>
                 <div class="footer-links">
-                    <a href="">Privacy Policy</a>
-                    <a href="">Terms of Service</a>
-                    <a href="">Cookie Policy</a>
+                    <a href="../accounts/privacy.php">Privacy Policy</a>
+                    <a href="../accounts/terms.php">Terms of Service</a>
                 </div>
             </div>
         </div>
@@ -1243,22 +1242,22 @@ $has_items = !empty($checkout_items);
     <script src="../assets/js/main.js"></script>
     <script>
         // Checkout: payment-proof upload (validation, preview, drag & drop) and submit state
-        (function () {
+        (function() {
             'use strict';
 
-            var form      = document.getElementById('checkoutForm');
+            var form = document.getElementById('checkoutForm');
             if (!form) return;
 
-            var input     = document.getElementById('payment_proof');
-            var box       = document.getElementById('uploadBox');
-            var thumb     = document.getElementById('uploadThumb');
-            var nameEl    = document.getElementById('uploadName');
-            var sizeEl    = document.getElementById('uploadSize');
+            var input = document.getElementById('payment_proof');
+            var box = document.getElementById('uploadBox');
+            var thumb = document.getElementById('uploadThumb');
+            var nameEl = document.getElementById('uploadName');
+            var sizeEl = document.getElementById('uploadSize');
             var removeBtn = document.getElementById('uploadRemove');
-            var errorEl   = document.getElementById('uploadError');
+            var errorEl = document.getElementById('uploadError');
             var submitBtn = document.getElementById('confirm-order-btn');
             var submitHtml = submitBtn ? submitBtn.innerHTML : '';
-            var MAX_MB    = 5;
+            var MAX_MB = 5;
             var previewUrl = null;
 
             function showError(message) {
@@ -1283,9 +1282,9 @@ $has_items = !empty($checkout_items);
             }
 
             function formatSize(bytes) {
-                return bytes >= 1048576
-                    ? (bytes / 1048576).toFixed(1) + ' MB'
-                    : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+                return bytes >= 1048576 ?
+                    (bytes / 1048576).toFixed(1) + ' MB' :
+                    Math.max(1, Math.round(bytes / 1024)) + ' KB';
             }
 
             function handleFile(file) {
@@ -1324,30 +1323,30 @@ $has_items = !empty($checkout_items);
                 box.classList.add('has-file');
             }
 
-            input.addEventListener('change', function () {
+            input.addEventListener('change', function() {
                 handleFile(input.files[0]);
             });
 
-            removeBtn.addEventListener('click', function () {
+            removeBtn.addEventListener('click', function() {
                 resetFile();
                 clearError();
                 input.focus();
             });
 
             // Drag & drop onto the drop area
-            ['dragenter', 'dragover'].forEach(function (type) {
-                box.addEventListener(type, function (e) {
+            ['dragenter', 'dragover'].forEach(function(type) {
+                box.addEventListener(type, function(e) {
                     e.preventDefault();
                     box.classList.add('is-drag');
                 });
             });
-            ['dragleave', 'drop'].forEach(function (type) {
-                box.addEventListener(type, function (e) {
+            ['dragleave', 'drop'].forEach(function(type) {
+                box.addEventListener(type, function(e) {
                     e.preventDefault();
                     box.classList.remove('is-drag');
                 });
             });
-            box.addEventListener('drop', function (e) {
+            box.addEventListener('drop', function(e) {
                 if (!e.dataTransfer || !e.dataTransfer.files.length) return;
                 try {
                     input.files = e.dataTransfer.files;
@@ -1358,14 +1357,17 @@ $has_items = !empty($checkout_items);
             });
 
             // Form submission handling
-            form.addEventListener('submit', function (e) {
+            form.addEventListener('submit', function(e) {
                 if (!input.files.length) {
                     e.preventDefault();
                     showError('Please upload your payment proof before confirming the order.');
                     // On tablet/phone the upload box lives inside the collapsed dock: open it first
                     var opened = window.coExpandPay ? window.coExpandPay() : false;
-                    setTimeout(function () {
-                        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(function() {
+                        box.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
                         input.focus();
                     }, opened ? 320 : 0);
                     return;
@@ -1379,7 +1381,7 @@ $has_items = !empty($checkout_items);
             });
 
             // Coming back with the Back button shouldn't leave the button stuck on "Processing..."
-            window.addEventListener('pageshow', function (e) {
+            window.addEventListener('pageshow', function(e) {
                 if (e.persisted && submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = submitHtml;
@@ -1389,12 +1391,12 @@ $has_items = !empty($checkout_items);
     </script>
     <script>
         // Downpayment switch: changes the amount shown to pay (the server recomputes it on submit)
-        (function () {
+        (function() {
             'use strict';
-            var toggle  = document.getElementById('isDownpayment');
-            var amount  = document.getElementById('payAmount');
+            var toggle = document.getElementById('isDownpayment');
+            var amount = document.getElementById('payAmount');
             if (!toggle || !amount) return;
-            var label   = document.getElementById('payAmountLabel');
+            var label = document.getElementById('payAmountLabel');
             var balance = document.getElementById('payBalance');
             var footLbl = document.getElementById('footLabel');
             var footAmt = document.getElementById('footAmount');
@@ -1414,7 +1416,7 @@ $has_items = !empty($checkout_items);
     </script>
     <script>
         // Mobile helpers: expandable payment dock + copy GCash number
-        (function () {
+        (function() {
             'use strict';
 
             var pay = document.getElementById('payment');
@@ -1433,25 +1435,25 @@ $has_items = !empty($checkout_items);
             }
 
             // Used by the submit check below: open the dock so the upload box is visible
-            window.coExpandPay = function () {
+            window.coExpandPay = function() {
                 return dockMq && dockMq.matches ? setPayExpanded(true) : false;
             };
 
             if (pay && handle) {
-                handle.addEventListener('click', function () {
+                handle.addEventListener('click', function() {
                     setPayExpanded(!pay.classList.contains('is-expanded'));
                 });
-                document.addEventListener('click', function (e) {
+                document.addEventListener('click', function(e) {
                     if (pay.classList.contains('is-expanded') && !pay.contains(e.target)) setPayExpanded(false);
                 });
-                document.addEventListener('keydown', function (e) {
+                document.addEventListener('keydown', function(e) {
                     if (e.key === 'Escape') setPayExpanded(false);
                 });
             }
 
             var copyBtn = document.querySelector('.co-copy');
             if (copyBtn) {
-                copyBtn.addEventListener('click', function () {
+                copyBtn.addEventListener('click', function() {
                     var text = copyBtn.getAttribute('data-copy');
                     var label = copyBtn.querySelector('span');
                     var icon = copyBtn.querySelector('i');
@@ -1460,7 +1462,7 @@ $has_items = !empty($checkout_items);
                         copyBtn.classList.add('is-done');
                         label.textContent = 'Copied';
                         icon.className = 'fas fa-check';
-                        setTimeout(function () {
+                        setTimeout(function() {
                             copyBtn.classList.remove('is-done');
                             label.textContent = 'Copy';
                             icon.className = 'fas fa-copy';
@@ -1480,7 +1482,10 @@ $has_items = !empty($checkout_items);
                         ta.style.opacity = '0';
                         document.body.appendChild(ta);
                         ta.select();
-                        try { document.execCommand('copy'); done(); } catch (err) {}
+                        try {
+                            document.execCommand('copy');
+                            done();
+                        } catch (err) {}
                         document.body.removeChild(ta);
                     }
                 });

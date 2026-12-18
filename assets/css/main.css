@@ -448,9 +448,10 @@ img {
   flex-shrink: 0;
 }
 
-/* Sub-branch under Home: the four printing services. Opens only while Home is
-   hovered (or has keyboard focus) in the expanded pill, and closes when the
-   pointer leaves. Each item carries the ink colour its catalog tab uses. */
+/* Sub-branch under Home: the four printing services. Collapsed by default;
+   the chevron button beside Home toggles .sub-open on the .has-sub item.
+   It only shows while the pill itself is expanded. Each item carries the
+   ink colour its catalog tab uses. */
 .side-nav-list .side-nav-sub {
   display: grid;
   gap: 2px;
@@ -470,7 +471,7 @@ img {
 }
 
 .side-nav-list:is(.active, :hover:not(.suppress-hover))
-  .has-sub:is(:hover, :focus-within)
+  .has-sub.sub-open
   .side-nav-sub {
   max-height: 220px;
   margin: 2px 0 6px 20px;
@@ -486,6 +487,70 @@ img {
 .side-nav-list .side-nav-sub li a {
   padding: 7px 10px;
   font-size: 12.5px;
+}
+
+/* Home row: link + chevron toggle for the printing-services branch */
+.side-nav-row {
+  position: relative;
+}
+
+.side-nav-sub-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%);
+  transition:
+    opacity 0.2s var(--ease),
+    visibility 0s linear 0.2s,
+    background-color 0.2s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Home is the current page, so its row is dark: flip the chevron colour */
+.side-nav-row > a.active ~ .side-nav-sub-toggle {
+  color: var(--paper-white);
+}
+
+.side-nav-list:is(.active, :hover:not(.suppress-hover)) .side-nav-sub-toggle {
+  opacity: 1;
+  visibility: inherit; /* stays hidden while a parent (mobile drawer) is hidden */
+  transition:
+    opacity 0.3s var(--ease) 0.2s,
+    visibility 0s,
+    background-color 0.2s var(--ease);
+}
+
+.side-nav-sub-toggle:hover {
+  background-color: rgba(127, 127, 127, 0.25);
+}
+
+.side-nav-sub-toggle:focus-visible {
+  outline: 2px solid var(--riso-blue);
+  outline-offset: 1px;
+}
+
+.side-nav-sub-toggle svg {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.25s var(--ease);
+}
+
+.has-sub.sub-open .side-nav-sub-toggle svg {
+  transform: rotate(180deg);
 }
 
 .side-nav-dot {
@@ -2009,19 +2074,26 @@ img {
     --nav-gap: 12px;
     --tab-gap: -1px;
     left: 0;
+    /* Centre vertically with layout, not transform: a percentage translate
+       is resolved once on iOS, so the submenu collapsing while the dock
+       closes made the tab jump up and snap back. */
+    top: 0;
+    bottom: 0;
+    height: max-content;
+    max-height: 100%;
+    margin-block: auto;
     display: flex;
     align-items: center;
     /* Closed: slid left until only the tab is left on screen */
-    transform: translate(
-      calc(-1 * (var(--nav-w) + var(--nav-gap) + var(--tab-gap))),
-      -50%
+    transform: translateX(
+      calc(-1 * (var(--nav-w) + var(--nav-gap) + var(--tab-gap)))
     );
     transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1);
     will-change: transform;
   }
 
   .side-nav.is-open {
-    transform: translate(0, -50%);
+    transform: translateX(0);
   }
 
   .side-nav .side-nav-list {
@@ -2111,13 +2183,27 @@ img {
     animation-delay: 0.42s;
   }
 
-  /* The dock is always the full pill when it is out, so show the sub-branch */
-  .side-nav.is-open .side-nav-list .side-nav-sub {
+  /* The dock is always the full pill when it is out, so the chevron toggle
+     alone decides whether the sub-branch is shown */
+  .side-nav.is-open .side-nav-list .has-sub.sub-open .side-nav-sub {
     max-height: 260px;
     margin: 2px 0 6px 20px;
     opacity: 1;
     visibility: visible;
-    transition: none;
+    transition:
+      max-height 0.35s var(--ease),
+      margin 0.35s var(--ease),
+      opacity 0.25s var(--ease),
+      visibility 0s;
+  }
+
+  .side-nav.is-open .side-nav-list .side-nav-sub-toggle {
+    opacity: 1;
+    visibility: inherit;
+    transition:
+      opacity 0.3s var(--ease) 0.2s,
+      visibility 0s,
+      background-color 0.2s var(--ease);
   }
 
   /* Page dimmer behind the open menu */
@@ -11501,5 +11587,199 @@ body {
 
   .welcome__facts {
     margin-top: 18px;
+  }
+}
+
+/* ==========================================================
+   Legal pages (terms.php, privacy.php)
+   Layout, padding, margins and type all come from the About
+   page classes (.about-hero, .about-section, .section-header,
+   .prose-block, .section-title, .section-subtitle) so both
+   pages share one rhythm at every breakpoint. Only the extras
+   About doesn't have live here.
+   ========================================================== */
+.legal-page {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Sits inside the hero's top padding (About leaves that space for
+   its header), so the hero keeps About's exact offsets. */
+.legal-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: calc(100% - 48px);
+  max-width: 1312px;
+  margin: 0 auto;
+  padding: 20px 0;
+}
+
+.legal-section {
+  scroll-margin-top: 16px;
+}
+
+/* ----- contents ----- */
+.legal-toc {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.legal-toc a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background-color: var(--paper-white);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition:
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.legal-toc a span {
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.legal-toc a:hover {
+  border-color: var(--riso-blue);
+  color: var(--riso-blue);
+}
+
+/* ----- text: lists follow .prose-block p exactly ----- */
+.legal-prose {
+  overflow-wrap: break-word;
+}
+
+.legal-prose .section-title {
+  text-align: left;
+}
+
+.legal-head .section-subtitle strong,
+.legal-prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.legal-prose ul,
+.legal-prose ol {
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+  line-height: 1.75;
+  margin: 0 0 20px;
+  padding-left: 22px;
+}
+
+.legal-prose li {
+  margin: 0 0 8px;
+}
+
+.legal-prose li:last-child,
+.legal-prose ul:last-child,
+.legal-prose ol:last-child {
+  margin-bottom: 0;
+}
+
+.legal-prose a {
+  color: var(--riso-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ----- phones (same query About's mobile scale uses) ----- */
+@media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
+  .legal-prose ul,
+  .legal-prose ol {
+    font-size: var(--m-body);
+    line-height: 1.7;
+    padding-left: 20px;
+  }
+
+  .legal-toc {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-width: none;
+  }
+
+  .legal-toc a {
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+  }
+}
+
+/* the plain .container drops to 18px side padding here */
+@media (max-width: 560px) {
+  .legal-top {
+    width: calc(100% - 36px);
+  }
+}
+
+@media (max-width: 360px) {
+  .legal-toc {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (pointer: coarse) {
+  .legal-toc a {
+    min-height: 44px;
+  }
+
+  .legal-top .auth-backlink,
+  .legal-top .auth-brandmark {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media print {
+  .legal-top,
+  .legal-toc-section,
+  .footer {
+    display: none !important;
+  }
+
+  .legal-page .about-hero,
+  .legal-page .about-section {
+    padding: 16px 0;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .legal-page .section-tint {
+    background: none;
+  }
+
+  .legal-section {
+    break-inside: avoid-page;
+  }
+
+  .legal-prose a {
+    color: inherit;
+    text-decoration: none;
   }
 }

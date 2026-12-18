@@ -60,6 +60,7 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link rel="stylesheet" href="../assets/css/main.css">
 </head>
+
 <body>
     <!-- Side Pill Navigation -->
     <nav class="side-nav" id="sideNav" aria-label="Primary">
@@ -490,9 +491,8 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
                     <p>&copy; 2025 Active Media Designs & Printing. All rights reserved.</p>
                 </div>
                 <div class="footer-links">
-                    <a href="">Privacy Policy</a>
-                    <a href="">Terms of Service</a>
-                    <a href="">Cookie Policy</a>
+                    <a href="../accounts/privacy.php">Privacy Policy</a>
+                    <a href="../accounts/terms.php">Terms of Service</a>
                 </div>
             </div>
         </div>

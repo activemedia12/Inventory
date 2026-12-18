@@ -109,8 +109,15 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
     <nav class="side-nav" id="sideNav" aria-label="Primary">
         <ul class="side-nav-list<?php echo $navOpen ? ' active' : ' suppress-hover'; ?>">
             <li class="has-sub">
-                <a href="main.php" class="active"><i class="fas fa-home"></i><span class="side-nav-label">Home</span></a>
-                <ul class="side-nav-sub" aria-label="Printing services">
+                <div class="side-nav-row">
+                    <a href="main.php" class="active"><i class="fas fa-home"></i><span class="side-nav-label">Home</span></a>
+                    <button type="button" class="side-nav-sub-toggle" aria-expanded="false" aria-controls="sideNavSub" aria-label="Show printing services">
+                        <svg viewBox="0 0 12 12" aria-hidden="true">
+                            <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                </div>
+                <ul class="side-nav-sub" id="sideNavSub" aria-label="Printing services">
                     <li><a href="#services" data-service="offset"><span class="side-nav-dot" data-ink="black" aria-hidden="true"></span><span class="side-nav-label">Offset Printing</span></a></li>
                     <li><a href="#services" data-service="digital"><span class="side-nav-dot" data-ink="cyan" aria-hidden="true"></span><span class="side-nav-label">Digital Printing</span></a></li>
                     <li><a href="#services" data-service="riso"><span class="side-nav-dot" data-ink="magenta" aria-hidden="true"></span><span class="side-nav-label">RISO Printing</span></a></li>
@@ -596,9 +603,8 @@ $cart_count = $row['total_items'] ? $row['total_items'] : 0;
                     <p>&copy; 2025 Active Media Designs & Printing. All rights reserved.</p>
                 </div>
                 <div class="footer-links">
-                    <a href="">Privacy Policy</a>
-                    <a href="">Terms of Service</a>
-                    <a href="">Cookie Policy</a>
+                    <a href="../accounts/privacy.php">Privacy Policy</a>
+                    <a href="../accounts/terms.php">Terms of Service</a>
                 </div>
             </div>
         </div>
